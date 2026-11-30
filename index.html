@@ -115,9 +115,9 @@ const COLORS = ['#1a73e8','#188038','#e37400','#a142f4','#d93025','#12b5cb','#f9
 
 const map = L.map('map', { zoomControl: false }).setView([1.3521, 103.8198], 11);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; OpenStreetMap &copy; CARTO'
+  attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
 const loopLayers = {};   // name -> { layer, color, m, on }
@@ -364,7 +364,7 @@ async function loadSports() {
   loadParks();
   loadSports();
   try {
-    buildLoops(await fetchDataset(DATASET_ID));
+    buildLoops(await loadGeo('data/pcn-loop.geojson', DATASET_ID));
   } catch (err) {
     $('#status').textContent = 'โหลดอัตโนมัติไม่ได้ ดาวน์โหลด GeoJSON จาก data.gov.sg แล้วอัปโหลดตรงนี้';
     $('#pcnBtn').style.display = 'inline-block';
