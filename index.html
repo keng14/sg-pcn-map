@@ -361,11 +361,11 @@ function setLang(l){lang=l;store.set('lang',l);applyLang()}
 /* ================= ข้อมูลเส้นทาง ================= */
 const ROUTES=[
  {id:'marina',name:'Marina Bay Loop',sub:{th:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (1 รอบอ่าว)',en:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (one bay loop)'},kind:'run',color:'#EA580C',path:[[103.8545,1.2868],[103.8532,1.2845],[103.8528,1.2815],[103.8545,1.2795],[103.8575,1.28],[103.8598,1.2815],[103.8607,1.2834],[103.8612,1.2855],[103.8601,1.2876],[103.858,1.29],[103.8555,1.2899],[103.8548,1.2882],[103.8545,1.2868]],pts:[
-  {n:"Merlion Park",pi:0,ty:'bay',d:{th:"จุดเริ่มต้นวงรอบอ่าว ถ่ายรูปกับสิงโตพ่นน้ำ แล้ววิ่งเลียบริมน้ำฝั่งใต้",en:"Start of the bay loop. Photo with the Merlion, then run the south waterfront"}},
-  {n:"Marina Bay Sands",pi:6,ty:'bay',d:{th:"โรงแรมสามหอคู่สกายพาร์ค ผ่านทางเดินริมอ่าวและสะพาน Bayfront",en:"The three-tower hotel with SkyPark, reached via the waterfront promenade and Bayfront Bridge"}},
-  {n:"Helix Bridge",pi:8,ty:'bridge',d:{th:"สะพานเกลียวคู่ ข้ามฝั่งไปทางศูนย์ศิลปะ",en:"The double-helix bridge that carries you across toward the arts centre"}},
-  {n:"Esplanade",pi:10,ty:'bay',d:{th:"ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น",en:"The durian-shaped arts centre with a shaded waterfront walkway"}},
-  {n:"Merlion Park (จบ / Finish)",pi:12,ty:'bay',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 รอบอ่าว",en:"Back at the start: one full loop of the bay"}}]},
+  {n:"Merlion Park",pi:0,ty:'bay',photo:'img/merlion.jpg',full:'img/merlion-full.jpg',d:{th:"จุดเริ่มต้นวงรอบอ่าว ถ่ายรูปกับสิงโตพ่นน้ำ แล้ววิ่งเลียบริมน้ำฝั่งใต้",en:"Start of the bay loop. Photo with the Merlion, then run the south waterfront"}},
+  {n:"Marina Bay Sands",pi:6,ty:'bay',photo:'img/mbs.jpg',full:'img/mbs-full.jpg',d:{th:"โรงแรมสามหอคู่สกายพาร์ค ผ่านทางเดินริมอ่าวและสะพาน Bayfront",en:"The three-tower hotel with SkyPark, reached via the waterfront promenade and Bayfront Bridge"}},
+  {n:"Helix Bridge",pi:8,ty:'bridge',photo:'img/helix.jpg',full:'img/helix-full.jpg',d:{th:"สะพานเกลียวคู่ ข้ามฝั่งไปทางศูนย์ศิลปะ",en:"The double-helix bridge that carries you across toward the arts centre"}},
+  {n:"Esplanade",pi:10,ty:'bay',photo:'img/esplanade.jpg',full:'img/esplanade-full.jpg',d:{th:"ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น",en:"The durian-shaped arts centre with a shaded waterfront walkway"}},
+  {n:"Merlion Park (จบ / Finish)",pi:12,ty:'bay',photo:'img/merlion-end.jpg',full:'img/merlion-end-full.jpg',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 รอบอ่าว",en:"Back at the start: one full loop of the bay"}}]},
  {id:'macritchie',name:'MacRitchie Loop',sub:{th:'วิ่งเทรลรอบอ่างเก็บน้ำ MacRitchie (~10 กม.)',en:'MacRitchie reservoir trail run (~10 km)'},kind:'run',color:'#0F766E',path:[[103.835,1.3425],[103.8336,1.3448],[103.83508,1.34574],[103.83314,1.3477],[103.83043,1.35034],[103.82856,1.35201],[103.82801,1.3509],[103.82678,1.35286],[103.82475,1.35324],[103.81958,1.35256],[103.817,1.35482],[103.81712,1.35738],[103.81526,1.35729],[103.81513,1.35614],[103.81238,1.3555],[103.81098,1.35559],[103.81124,1.35384],[103.81285,1.35184],[103.81391,1.35154],[103.81357,1.34996],[103.81467,1.34838],[103.81475,1.34655],[103.81323,1.3471],[103.81145,1.34855],[103.81026,1.34936],[103.81026,1.34791],[103.81158,1.34693],[103.81191,1.346],[103.81174,1.34553],[103.81196,1.34467],[103.81327,1.34455],[103.81407,1.34416],[103.81374,1.34322],[103.81369,1.34126],[103.81403,1.34058],[103.81535,1.33981],[103.81632,1.33845],[103.81878,1.34126],[103.81928,1.34233],[103.81979,1.34314],[103.82132,1.34369],[103.8225,1.34297],[103.82382,1.34386],[103.82848,1.3416],[103.83377,1.34331],[103.835,1.3425]],pts:[
   {n:"MacRitchie Reservoir Park",pi:0,ty:'park',d:{th:"จุดเริ่มต้นที่ถนน Lornie มีห้องน้ำ ที่จอดรถ และป้ายแผนที่เทรล",en:"Start on Lornie Road with toilets, parking and trail maps"}},
   {n:"Venus Drive (ทางเหนือ)",pi:11,ty:'park',d:{th:"ทางวิ่งในป่าฝั่งเหนือ ร่มและเงียบ",en:"A shaded, quiet forest path on the north side"}},
@@ -519,7 +519,7 @@ function selectStop(i,fly){
  $('wpNum').textContent=t('stopOf',{a:i+1,b:cur.pts.length});$('wpSv').href=svUrl([q.lng,q.lat]);$('wpTitle').textContent=pname(q,i);$('wpDesc').textContent=pdesc(q);
  $('wpTr').innerHTML=transitHtml(q);
  const a=$('wpArt');a.innerHTML=q.photo?'':art(q.ty||'park');
- if(q.photo){const im=new Image();im.src=q.photo;im.alt=pname(q,i);a.appendChild(im)}
+ if(q.photo){const im=new Image();im.src=q.photo;im.alt=pname(q,i);im.loading='lazy';if(q.full){const l=document.createElement('a');l.href=q.full;l.target='_blank';l.rel='noopener';l.style.cssText='display:block;width:100%;height:100%';l.appendChild(im);a.appendChild(l)}else a.appendChild(im)}
  $('wp').hidden=false;renderStops();
  if(fly){pos=wpD[i];update(false);map.flyTo({center:[q.lng,q.lat],zoom:mode==='2d'?15.5:16.2,pitch:pitchV,duration:reduce?0:900})}
 }
