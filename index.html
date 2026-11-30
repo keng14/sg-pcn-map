@@ -56,17 +56,21 @@ li.loop .km{font-size:13px;color:var(--sub);white-space:nowrap}
     <input type="file" id="pcnFile" accept=".geojson,.json" hidden>
     <button class="btn" id="pcnBtn" style="display:none" onclick="document.getElementById('pcnFile').click()">อัปโหลด GeoJSON ของ PCN</button>
   </div>
+  <div class="row" style="margin:6px 0 2px">
+    <button class="btn" onclick="setAllLoops(true)">เปิดทั้งหมด</button>
+    <button class="btn" onclick="setAllLoops(false)">ปิดทั้งหมด</button>
+  </div>
   <ul id="loops"></ul>
 
   <h2>เส้นทางจักรยาน (LTA)</h2>
   <label class="muted" style="display:flex;align-items:center;gap:8px;cursor:pointer">
-    <input type="checkbox" id="cycleToggle" checked disabled> แสดงเส้นทางจักรยาน LTA + Town Council
+    <input type="checkbox" id="cycleToggle" disabled> แสดงเส้นทางจักรยาน LTA + Town Council
   </label>
   <div class="muted" id="cycleStatus" style="margin-top:4px">กำลังโหลด…</div>
 
   <h2>สวนและเขตอนุรักษ์ (NParks)</h2>
   <label class="muted" style="display:flex;align-items:center;gap:8px;cursor:pointer">
-    <input type="checkbox" id="parksToggle" checked> แสดงพื้นที่สวนและเขตอนุรักษ์
+    <input type="checkbox" id="parksToggle"> แสดงพื้นที่สวนและเขตอนุรักษ์
   </label>
   <div class="muted" id="parksStatus" style="margin-top:4px">กำลังโหลด…</div>
 
@@ -89,13 +93,6 @@ li.loop .km{font-size:13px;color:var(--sub);white-space:nowrap}
   <ul id="own"></ul>
   <div class="muted" id="ownTotal" style="margin-top:6px"></div>
 
-  <h2>สัญลักษณ์</h2>
-  <div class="legend">
-    <span><i style="border-color:#1a73e8;border-top-style:dashed"></i>ปั่นจักรยาน</span>
-    <span><i style="border-color:#e37400"></i>วิ่ง</span>
-    <span><i style="border-color:#188038"></i>PCN Loop</span>
-    <span><i style="border-color:#8b7cf6"></i>ทางจักรยาน LTA</span>
-  </div>
 
   <h2>Round Island Route (RIR)</h2>
   <div class="rir">
@@ -115,9 +112,10 @@ const COLORS = ['#1a73e8','#188038','#e37400','#a142f4','#d93025','#12b5cb','#f9
 
 const map = L.map('map', { zoomControl: false }).setView([1.3521, 103.8198], 11);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; OpenStreetMap contributors'
+// แผนที่สีอ่อน มีชื่อถนนน้อย เพื่อให้เส้นทางเด่นขึ้น
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 16,
+  attribution: 'Tiles &copy; Esri'
 }).addTo(map);
 
 const loopLayers = {};   // name -> { layer, color, m, on }
@@ -221,7 +219,7 @@ function renderList() {
       const km = document.createElement('span');
       km.className = 'km';
       km.textContent = fmtKm(o.m);
-      li.append(cb, dot, nm, km);
+      li.append(cb, dot, nm);
       li.onclick = () => {
         const b = o.layer.getBounds();
         if (b.isValid()) map.fitBounds(b, { padding: [30, 30] });
@@ -308,7 +306,7 @@ async function loadCycle() {
     cycleLayer = L.geoJSON(data, {
       style: { color: '#8b7cf6', weight: 2, opacity: .85 },
       interactive: false
-    }).addTo(map);
+    });
     const m = (data.features || []).reduce((s, f) => s + geomM(f.geometry), 0);
     status.textContent = `${(data.features || []).length.toLocaleString()} เส้น · รวม ${fmtKm(m)}`;
     $('#cycleToggle').disabled = false;
@@ -316,6 +314,14 @@ async function loadCycle() {
   } catch (err) {
     status.textContent = 'โหลดทางจักรยานอัตโนมัติไม่ได้ (ชุดข้อมูลขนาด 4.7 MB)';
   }
+}
+
+function setAllLoops(on) {
+  Object.values(loopLayers).forEach(o => {
+    o.on = on;
+    on ? o.layer.addTo(map) : map.removeLayer(o.layer);
+  });
+  renderList();
 }
 
 // ---- NParks parks & nature reserves ----
@@ -329,7 +335,7 @@ async function loadParks() {
     parksLayer = L.geoJSON(data, {
       style: { color: '#137333', weight: 1, fillColor: '#34a853', fillOpacity: .25 },
       onEachFeature: (f, l) => l.bindTooltip(esc(f.properties.NAME))
-    }).addTo(map);
+    });
     st.textContent = `${data.features.length} พื้นที่`;
     $('#parksToggle').onchange = e => e.target.checked ? parksLayer.addTo(map) : map.removeLayer(parksLayer);
   } catch (err) {
