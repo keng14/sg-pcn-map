@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SG Run &amp; Ride">
+<meta name="format-detection" content="telephone=no">
 <title>Singapore Run &amp; Ride</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
@@ -15,6 +21,18 @@ body{font-family:Inter,"Noto Sans Thai",system-ui,sans-serif;color:var(--ink);ov
 button,input,select{font:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 [hidden]{display:none!important}
+/* ===== มือถือ ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,[role=button],.switch,.rcard,input[type=range],select,label{touch-action:manipulation}
+@supports(height:100dvh){html,body,#map{height:100dvh}#lyrPop{max-height:calc(100dvh - 140px)}}
+.txt,input,select,textarea{font-size:16px}
+#prog input[type=range]{height:40px}
+.maplibregl-ctrl-group button{width:40px;height:40px}
+.snapl .lnk,button.lnk,#snapRe{min-height:40px!important;min-width:44px;padding:0 10px}
+.snapl a{display:inline-block;padding:10px 4px}
+@media(pointer:coarse){.rcard .rx{min-width:44px;min-height:44px}}
+@media(max-width:400px){.rcard{gap:8px;padding:8px 8px 8px 10px}.rcard .ic{width:36px;height:36px}.rcard .rx{margin-left:0}.rcard em{font-size:12px}}
 
 /* ===== หน้าเปิด (ภาษา + วิธีใช้) ===== */
 #intro{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#e6f4f2,#fff 55%,#fff1e6);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
@@ -149,7 +167,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 .zcard .tip b{flex:none;min-width:34px;color:var(--c)}
 .zcard .loop{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 .zcard .btn{min-width:0;min-height:36px;font-size:12px;flex:none;padding:0 10px}
-.rcard .rx{margin-left:2px;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:10px;font-size:16px;cursor:pointer}.rcard .rx:hover,.rcard .rx:focus-visible{background:rgba(220,38,38,.12);outline:none}.pin.vtx{width:12px;height:12px;border-width:2px;font-size:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}.pin.pk{outline:3px solid rgba(124,58,237,.35)}.txt{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;margin:0 0 8px;border:1.5px solid #d1d5db;border-radius:12px;font:600 14px Inter,'Noto Sans Thai',sans-serif;background:#fff;color:inherit}.txt:focus{outline:2px solid #7c3aed;border-color:#7c3aed}
+.rcard .rx{margin-left:2px;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px;font-size:16px;cursor:pointer}.rcard .rx:hover,.rcard .rx:focus-visible{background:rgba(220,38,38,.12);outline:none}.pin.vtx{width:12px;height:12px;border-width:2px;font-size:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}.pin.pk{outline:3px solid rgba(124,58,237,.35)}.txt{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;margin:0 0 8px;border:1.5px solid #d1d5db;border-radius:12px;font:600 16px Inter,'Noto Sans Thai',sans-serif;background:#fff;color:inherit}.txt:focus{outline:2px solid #7c3aed;border-color:#7c3aed}
 .pin.ic{width:34px;height:34px;border-width:2.5px;overflow:visible;position:relative}.pin .pe{font-size:17px;line-height:1}.pin.ic b{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#111827;color:#fff;font:700 10px Inter,sans-serif;display:grid;place-items:center;border:1.5px solid #fff}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--orange);border:3px solid #fff;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 .me{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 0 6px rgba(15,118,110,.25),0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;font-size:20px;line-height:1;pointer-events:none}
