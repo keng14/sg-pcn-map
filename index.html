@@ -104,6 +104,17 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 #lyrPop{position:fixed;z-index:6;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 140px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(15,23,42,.28);padding:10px 14px 6px}
 #lyrPop h4{margin:2px 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 #lyrPop h4 button{border:0;background:transparent;font-size:20px;width:40px;height:40px}
+.sum{border:1.5px solid var(--teal);background:var(--teal-l);border-radius:14px;padding:12px;margin-bottom:10px}
+.sum h4{margin:0;font-size:15px}.sum .big{font-size:30px;font-weight:800;line-height:1.1;margin:4px 0}.sum .big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:6px}
+.sum .row2{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink)}.sum .row2 span{white-space:nowrap}
+.fc .g .dd{grid-column:1/-1;background:var(--teal-l)}.fc .g .dd b{font-size:28px}
+#viewRow{padding:0 12px 8px}#viewRow .seg button{font-size:12px;padding:0 4px;min-height:40px}
+.rcard em{font-style:normal;font-weight:700;color:var(--teal);font-size:13px;margin-left:auto;padding-left:8px;white-space:nowrap}
+.sv{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--teal);text-decoration:none;min-height:36px;line-height:36px}
+.fc{border:1.5px solid var(--line,#e2e8f0);border-radius:14px;padding:12px;background:#fff}
+.fc .g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.fc .g div{background:#f8fafc;border-radius:10px;padding:8px 10px}.fc .g small{display:block;color:var(--sub);font-size:11px}.fc .g b{font-size:17px}
+.sw6{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.sw6 button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #cbd5e1}.sw6 button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .zc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--c);background:#fff;color:var(--ink);font-size:13px;font-weight:600}
 .zc i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
 .zc[aria-pressed=true]{background:var(--c);color:#fff}.zc[aria-pressed=true] i{background:#fff}
@@ -178,7 +189,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 <aside id="wp" hidden aria-live="polite">
  <div class="art"><span class="num" id="wpNum"></span><button class="x" id="wpClose" data-ia="close">×</button><div id="wpArt"></div></div>
  <div class="txt"><h3 id="wpTitle"></h3><p id="wpDesc"></p><div class="trn" id="wpTr"></div>
-  <label class="photo"><span data-i="addPhoto"></span><input type="file" id="photoIn" accept="image/*" hidden></label></div>
+  <a class="sv" id="wpSv" target="_blank" rel="noopener">↗ <span data-i="vSv"></span></a><br><label class="photo"><span data-i="addPhoto"></span><input type="file" id="photoIn" accept="image/*" hidden></label></div>
 </aside>
 
 <section id="sheet">
@@ -189,6 +200,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
    <div id="progInfo"><span id="distNow">0.0</span><span id="distAll">—</span></div></div>
   <select id="speed" data-ia="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
  </div>
+ <div id="viewRow"><div class="seg" style="grid-template-columns:repeat(4,1fr)" id="viewSeg" role="group" data-ia="viewH"><button data-view="over" aria-pressed="true">🗺 <span data-i="vOver"></span></button><button data-view="chase" aria-pressed="false">🏃 <span data-i="vChase"></span></button><button data-view="eye" aria-pressed="false">👁 <span data-i="vEye"></span></button><button id="svBtn">↗ <span data-i="vSv"></span></button></div></div>
  <div id="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="routes"><svg viewBox="0 0 24 24"><path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17c6 0 4-8 10-8"/></svg><span data-i="tRoutes"></span></button>
   <button role="tab" aria-selected="false" data-tab="stops"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i="tStops"></span></button>
@@ -197,6 +209,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  </div>
  <div id="panes">
   <div class="pane" id="pane-routes">
+   <div class="sum" id="rtSum" hidden></div>
    <div class="sec"><p class="h" data-i="zoneH"></p><div class="btns" id="zoneChips" style="gap:6px"></div><div id="zoneCard"></div></div>
    <div class="sec"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
    <div class="sec"><p class="h" data-i="nearMrt"></p><ul class="near" id="nearList"></ul><p class="hint" id="mrtSrc"></p></div>
@@ -237,6 +250,11 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
     <div class="btns"><button class="btn" id="drawBtn"></button><button class="btn" id="undoBtn" data-i="undo"></button></div>
     <div class="btns" style="margin-top:8px"><button class="btn pri" id="finBtn" data-i="finish"></button></div>
     <p class="hint" id="makeHint"></p></div>
+   <div class="sec" id="finCard" hidden><div class="fc"><p class="h" style="margin:0" data-i="finH"></p>
+     <div class="g"><div class="dd"><small data-i="sDist"></small><b id="fDist">—</b></div><div><small data-i="sTime"></small><b id="fTime">—</b></div><div><small>⬆ <span data-i="sAsc"></span></small><b id="fAsc">—</b></div><div><small>⬇ <span data-i="sDesc"></span></small><b id="fDesc">—</b></div></div>
+     <p class="hint" id="fNote" style="margin:0 0 8px"></p>
+     <p class="h" style="margin:6px 0 0" data-i="styleRt"></p><div class="sw6" id="swColors" role="group"></div>
+     <div class="seg" style="grid-template-columns:repeat(3,1fr)" id="bdSeg"><button data-bd="white" aria-pressed="true" data-i="bWhite"></button><button data-bd="dark" aria-pressed="false" data-i="bDark"></button><button data-bd="none" aria-pressed="false" data-i="bNone"></button></div></div></div>
    <div class="sec"><p class="h" data-i="kindH"></p>
     <div class="seg" style="grid-template-columns:1fr 1fr" id="kindSeg"><button data-kind="run" aria-pressed="true" data-i="run"></button><button data-kind="ride" aria-pressed="false" data-i="ride"></button></div></div>
    <div class="sec"><p class="h" data-i="saveH"></p>
@@ -295,7 +313,7 @@ th:{howTitle:'วิธีใช้ (3 ขั้นตอน)',howSub:'ใช้
  hintIdle:'กด "เริ่มวาด" แล้วแตะแผนที่ตามลำดับที่จะวิ่งหรือปั่น เสร็จแล้วกด "จบเส้นทาง"',hintNeed2:'ต้องมีอย่างน้อย 2 จุด (ตอนนี้ {a} จุด)',hintDrawing:'เพิ่มแล้ว {a} จุด · แตะต่อได้เลย หรือกด "จบเส้นทาง"',
  hintDone:'เส้นทางเสร็จแล้ว กดเล่นเพื่อพรีวิว หรือดาวน์โหลด GPX',
  kindH:'ประเภทกิจกรรม',saveH:'บันทึก',gpx:'ดาวน์โหลด GPX',clear:'ล้างเส้นทาง',photoHint:'กดจุดในแท็บ "จุดแวะ" เพื่อใส่รูปของคุณเองได้',
- finQ:'เส้นทางนี้เป็นแบบไหน?',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',
+ finQ:'เส้นทางนี้เป็นแบบไหน?',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',loopOpt:'วงรอบ (Loop) · วนกลับจุดเริ่มต้น',finH:'สรุปเส้นทางที่สร้าง',vOver:'ภาพรวม',vChase:'ตามหลัง',vEye:'มุมสายตา',vSv:'Street View',viewH:'มุมกล้อง',sumStops:'{a} จุดแวะ',sumKindRun:'วิ่ง',sumKindRide:'ปั่น',sumLoop:'วงรอบ',sDist:'ระยะทาง',sTime:'เวลาโดยประมาณ',sAsc:'ความสูงสะสมขึ้น',sDesc:'ลง',styleRt:'สีและขอบของเส้นทาง',bWhite:'ขอบขาว',bDark:'ขอบเข้ม',bNone:'ไม่มีขอบ',fWait:'กำลังประมาณความสูง…',fNA:'ประมาณความสูงไม่ได้ (ต้องออนไลน์)',fEst:'ประมาณจากข้อมูลความสูงของแผนที่ อาจคลาดเคลื่อนราว ±10 ม.',
  doneToast:'บันทึกเส้นทางแล้ว · {a}',
  stopOf:'จุดที่ {a} / {b}',addPhoto:'เพิ่มรูปของฉัน',myPoint:'จุดที่คุณเพิ่มเอง',stopN:'จุดที่ {a}',
  nearest:'MRT ใกล้สุด: <b>{a}</b> ราว {b} ม. (เดิน ~{c} นาที)',go:'ดูสายรถเมล์/MRT ไปจุดนี้ ↗',
@@ -320,7 +338,7 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
  hintIdle:'Press "Start drawing", then tap the map in the order you will run or ride. Press "Finish route" when done.',hintNeed2:'Need at least 2 points (now {a})',hintDrawing:'{a} points added · keep tapping, or press "Finish route"',
  hintDone:'Route saved. Press Play to preview, or download the GPX.',
  kindH:'Activity',saveH:'Save',gpx:'Download GPX',clear:'Clear route',photoHint:'Tap a stop in the "Stops" tab to add your own photo.',
- finQ:'What kind of route is this?',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',
+ finQ:'What kind of route is this?',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',loopOpt:'Loop · circle back to the start',finH:'Route summary',vOver:'Overview',vChase:'Chase',vEye:'Eye-level',vSv:'Street View',viewH:'Camera view',sumStops:'{a} stops',sumKindRun:'Run',sumKindRide:'Ride',sumLoop:'Loop',sDist:'Distance',sTime:'Estimated time',sAsc:'Ascent',sDesc:'Descent',styleRt:'Route colour and border',bWhite:'White border',bDark:'Dark border',bNone:'No border',fWait:'Estimating elevation…',fNA:'Elevation unavailable (needs internet)',fEst:'Estimated from map elevation data; may be off by about ±10 m.',
  doneToast:'Route saved · {a}',
  stopOf:'Stop {a} / {b}',addPhoto:'Add my photo',myPoint:'A point you added',stopN:'Stop {a}',
  nearest:'Nearest MRT: <b>{a}</b>, about {b} m ({c} min walk)',go:'See bus/MRT options to here ↗',
@@ -336,7 +354,7 @@ function applyLang(){
  document.querySelectorAll('#langPill [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  document.getElementById('map').setAttribute('aria-label','Singapore map');
  setPlayUI&&setPlayUI();
- if(typeof cur!=='undefined'){ROUTES_I18N();renderAll();renderNear();updateDraw();updateStatus();renderMlegend();updateMl();renderZoneChips();renderZoneCard();refreshZoneNames();if(sel>=0)selectStop(sel,false)}
+ if(typeof cur!=='undefined'){ROUTES_I18N();renderAll();renderNear();updateDraw();updateStatus();renderMlegend();updateMl();renderZoneChips();renderZoneCard();refreshZoneNames();renderSum();if(sel>=0)selectStop(sel,false)}
 }
 function setLang(l){lang=l;store.set('lang',l);applyLang()}
 
@@ -348,12 +366,12 @@ const ROUTES=[
   {n:"Helix Bridge",pi:8,ty:'bridge',d:{th:"สะพานเกลียวคู่ ข้ามฝั่งไปทางศูนย์ศิลปะ",en:"The double-helix bridge that carries you across toward the arts centre"}},
   {n:"Esplanade",pi:10,ty:'bay',d:{th:"ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น",en:"The durian-shaped arts centre with a shaded waterfront walkway"}},
   {n:"Merlion Park (จบ / Finish)",pi:12,ty:'bay',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 รอบอ่าว",en:"Back at the start: one full loop of the bay"}}]},
- {id:'macritchie',name:'MacRitchie Loop',sub:{th:'วิ่งเทรลรอบอ่างเก็บน้ำ + TreeTop Walk (~10 กม.)',en:'Reservoir trail run with the TreeTop Walk (~10 km)'},kind:'run',color:'#0F766E',path:[[103.8338,1.3417],[103.831,1.343],[103.8275,1.344],[103.8255,1.348],[103.8232,1.3525],[103.8195,1.3545],[103.818,1.3568],[103.8215,1.36],[103.829,1.3595],[103.835,1.3555],[103.8395,1.35],[103.84,1.346],[103.8385,1.343],[103.8338,1.3417]],pts:[
+ {id:'macritchie',name:'MacRitchie Loop',sub:{th:'วิ่งเทรลรอบอ่างเก็บน้ำ MacRitchie (~10 กม.)',en:'MacRitchie reservoir trail run (~10 km)'},kind:'run',color:'#0F766E',path:[[103.835,1.3425],[103.8336,1.3448],[103.83508,1.34574],[103.83314,1.3477],[103.83043,1.35034],[103.82856,1.35201],[103.82801,1.3509],[103.82678,1.35286],[103.82475,1.35324],[103.81958,1.35256],[103.817,1.35482],[103.81712,1.35738],[103.81526,1.35729],[103.81513,1.35614],[103.81238,1.3555],[103.81098,1.35559],[103.81124,1.35384],[103.81285,1.35184],[103.81391,1.35154],[103.81357,1.34996],[103.81467,1.34838],[103.81475,1.34655],[103.81323,1.3471],[103.81145,1.34855],[103.81026,1.34936],[103.81026,1.34791],[103.81158,1.34693],[103.81191,1.346],[103.81174,1.34553],[103.81196,1.34467],[103.81327,1.34455],[103.81407,1.34416],[103.81374,1.34322],[103.81369,1.34126],[103.81403,1.34058],[103.81535,1.33981],[103.81632,1.33845],[103.81878,1.34126],[103.81928,1.34233],[103.81979,1.34314],[103.82132,1.34369],[103.8225,1.34297],[103.82382,1.34386],[103.82848,1.3416],[103.83377,1.34331],[103.835,1.3425]],pts:[
   {n:"MacRitchie Reservoir Park",pi:0,ty:'park',d:{th:"จุดเริ่มต้นที่ถนน Lornie มีห้องน้ำ ที่จอดรถ และป้ายแผนที่เทรล",en:"Start on Lornie Road with toilets, parking and trail maps"}},
-  {n:"Jelutong Tower",pi:4,ty:'peak',d:{th:"หอชมวิวกลางป่า ขึ้นบันไดไปชมเรือนยอดไม้",en:"A forest lookout tower with a canopy-level view"}},
-  {n:"HSBC TreeTop Walk",pi:6,ty:'bridge',d:{th:"สะพานแขวนลอยฟ้ากลางป่า ยาวราว 250 เมตร (ปิดซ่อมบำรุงบางช่วง ควรเช็กก่อนไป)",en:"The free-standing suspension bridge in the canopy, about 250 m long (check for closures)"}},
-  {n:"Venus Drive",pi:9,ty:'park',d:{th:"ทางวิ่งในป่าฝั่งเหนือ ร่มและเงียบ",en:"A shaded, quiet forest path on the north side"}},
-  {n:"MacRitchie Reservoir Park (จบ / Finish)",pi:13,ty:'park',d:{th:"วนกลับจุดเริ่มต้น ครบหนึ่งวง (เส้นในแอปเป็นแนวคร่าวๆ ระยะเทรลจริงประมาณ 10-11 กม.)",en:"Back at the start: one full loop (the drawn line is approximate; the real trail is roughly 10-11 km)"}}]},
+  {n:"Venus Drive (ทางเหนือ)",pi:11,ty:'park',d:{th:"ทางวิ่งในป่าฝั่งเหนือ ร่มและเงียบ",en:"A shaded, quiet forest path on the north side"}},
+  {n:"Jelutong Tower",pi:16,ty:'peak',d:{th:"หอชมวิวกลางป่า ขึ้นบันไดไปชมเรือนยอดไม้ (ตำแหน่งประมาณ)",en:"A forest lookout tower with a canopy-level view (approximate position)"}},
+  {n:"HSBC TreeTop Walk",pi:25,ty:'bridge',d:{th:"สะพานแขวนลอยฟ้ากลางป่า ยาวราว 250 เมตร (ปิดซ่อมบางช่วง ควรเช็กก่อนไป)",en:"The free-standing suspension bridge in the canopy, about 250 m long (check for closures)"}},
+  {n:"MacRitchie Reservoir Park (จบ / Finish)",pi:45,ty:'park',d:{th:"วนกลับจุดเริ่มต้น ครบหนึ่งวง ประมาณ 10 กม.",en:"Back at the start: one full loop of about 10 km"}}]},
  {id:'east',name:'East Coast – Changi Loop',sub:{th:'Katong Park → East Coast → รอบสนามบินชางงี → Changi Village → วนกลับ',en:'Katong Park → East Coast → around Changi Airport → Changi Village → back'},kind:'ride',color:'#1a73e8',path:[[103.8905,1.3012],[103.899,1.2995],[103.931,1.301],[103.948,1.3125],[103.97,1.329],[103.993,1.334],[104.0,1.355],[103.999,1.38],[103.9873,1.3893],[103.965,1.378],[103.95,1.38],[103.945,1.35],[103.9238,1.3427],[103.91,1.32],[103.895,1.31],[103.8905,1.3012]],pts:[
   {n:"Katong Park",pi:0,ty:'park',d:{th:"จุดเริ่มต้น สวนเล็กใกล้สถานี Katong Park (TE) ก่อนออกสู่ทะเล",en:"Start at the small park next to Katong Park MRT before heading to the sea"}},
   {n:"East Coast Park",pi:2,ty:'beach',d:{th:"ชายหาดยาว เลนจักรยานแยกชัดเจน จุดพักและร้านอาหารริมทะเล",en:"Long beach park with separate cycling lanes plus food and rest stops"}},
@@ -433,7 +451,9 @@ function setLite(v){lite=v;sw('swLite',v);applyB();try{map.setPixelRatio(v?1:Mat
 /* ================= เส้นทาง ================= */
 let cur=ROUTES[0],path=[],total=0,wpD=[],markers=[],pos=0,playing=false,follow=true,sel=-1,drawing=false,bear=-20,last=0,speed=1,me=null;
 const BASE=70;
-const routeCoords=r=>{if(r.path)return r.path;const p=r.pts.map(q=>[q.lng,q.lat]);return r.round&&p.length>1?p.concat(p.slice(0,-1).reverse()):p};
+const routeCoords=r=>{if(r.path)return r.path;const p=r.pts.map(q=>[q.lng,q.lat]);if(p.length<2)return p;
+ if(r.round)return p.concat(p.slice(0,-1).reverse());
+ if(r.loop&&hav(p[0],p[p.length-1])>20)return p.concat([p[0]]);return p};
 function build(r){
  path=[];total=0;wpD=[];const p=routeCoords(r);
  if(r.path)wpD=r.pts.map(()=>0);
@@ -455,12 +475,13 @@ function setRoute(r,fit=true){
  cur=r;build(r);pos=0;sel=-1;playing=false;setPlayUI();
  markers.forEach(m=>m.remove());markers=[];
  r.pts.forEach((q,i)=>{const e=document.createElement('div');e.className='pin';e.textContent=i+1;e.setAttribute('role','button');e.setAttribute('aria-label',pname(q,i));
-  e.onclick=ev=>{ev.stopPropagation();selectStop(i,true)};markers.push(new maplibregl.Marker({element:e}).setLngLat([q.lng,q.lat]).addTo(map))});
+  e.onclick=ev=>{ev.stopPropagation();if(r===custom&&drawing&&i===0&&r.pts.length>=2){finishRoute();return}selectStop(i,true)};markers.push(new maplibregl.Marker({element:e}).setLngLat([q.lng,q.lat]).addTo(map))});
  if(map.getSource('route')){map.getSource('route').setData(path.length>1?line(path.map(p=>p.c)):EMPTY);map.getSource('done').setData(EMPTY);
-  map.setPaintProperty('route-line','line-color',r.color)}
+  map.setPaintProperty('route-line','line-color',r.color);
+  map.setPaintProperty('route-casing','line-color',r.bd==='dark'?'#111827':'#ffffff');map.setPaintProperty('route-casing','line-width',r.bd==='none'?0:9)}
  if(!me){const el=document.createElement('div');el.className='me';me=new maplibregl.Marker({element:el})}
  path.length?me.setLngLat(path[0].c).addTo(map):me.remove();
- ROUTES_I18N();renderAll();renderNear();hideCard();updateDraw();
+ ROUTES_I18N();renderAll();renderNear();hideCard();updateDraw();renderSum();if(cur!==custom||custom.done)calcElev();
  if(fit)fitAll();
 }
 function fitAll(){
@@ -481,7 +502,10 @@ function update(cam){
  $('distNow').textContent=km(pos);$('seek').value=total?Math.round(pos/total*1000):0;
  const near=wpD.findIndex(d=>Math.abs(d-pos)<90);if(near>=0&&near!==sel)selectStop(near,false);
  if(cam&&follow&&path.length>1){const tb=brg(p.c,at(pos+90).c);let df=((tb-bear+540)%360)-180;bear+=df*.06;
-  map.jumpTo({center:p.c,bearing:mode==='2d'?0:bear,pitch:pitchV,zoom:mode==='2d'?15.5:16.2})}
+  const V=mode==='2d'?null:viewMode;
+  if(V==='eye'){const t2=brg(p.c,at(pos+40).c);let d2=((t2-bear+540)%360)-180;bear+=d2*.1;map.jumpTo({center:p.c,bearing:bear,pitch:82,zoom:18.6})}
+  else if(V==='chase')map.jumpTo({center:p.c,bearing:bear,pitch:72,zoom:17.4})
+  else map.jumpTo({center:p.c,bearing:mode==='2d'?0:bear,pitch:pitchV,zoom:mode==='2d'?15.5:16.2})}
 }
 function setPlayUI(){const b=$('play');b.textContent=playing?'❚❚':'▶';b.setAttribute('aria-label',t(playing?'pause':'play'))}
 $('play').onclick=()=>{if(!mapOk||path.length<2)return;if(pos>=total)pos=0;playing=!playing;setPlayUI();if(playing){bear=map.getBearing();last=performance.now();requestAnimationFrame(frame)}};
@@ -492,7 +516,7 @@ map.on('dragstart',()=>{if(playing&&follow){follow=false;sw('swFollow',false)}})
 /* ================= จุดแวะ ================= */
 function selectStop(i,fly){
  sel=i;const q=cur.pts[i];if(!q)return;
- $('wpNum').textContent=t('stopOf',{a:i+1,b:cur.pts.length});$('wpTitle').textContent=pname(q,i);$('wpDesc').textContent=pdesc(q);
+ $('wpNum').textContent=t('stopOf',{a:i+1,b:cur.pts.length});$('wpSv').href=svUrl([q.lng,q.lat]);$('wpTitle').textContent=pname(q,i);$('wpDesc').textContent=pdesc(q);
  $('wpTr').innerHTML=transitHtml(q);
  const a=$('wpArt');a.innerHTML=q.photo?'':art(q.ty||'park');
  if(q.photo){const im=new Image();im.src=q.photo;im.alt=pname(q,i);a.appendChild(im)}
@@ -695,7 +719,7 @@ function renderNear(){
 function renderAll(){
  const rc=$('routeCards');rc.innerHTML='';
  all.filter(r=>!selZone||r===custom||zById(selZone).routes.includes(r.id)).forEach(r=>{const b=document.createElement('button');b.className='rcard';b.setAttribute('aria-pressed',String(r===cur));
-  b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${esc(r.name)}</b><small>${esc(r.sub[lang]||'')}</small></span>`;
+  b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${esc(r.name)}</b><small>${esc(r.sub[lang]||'')}</small></span>${r===custom&&!r.done?'':'<em>'+km(rlen(r))+'</em>'}`;
   b.onclick=()=>setRoute(r);rc.appendChild(b)});
  $('stDist').textContent=total?km(total):'—';
  $('stRun').textContent=total?Math.round(total/1000*6)+' '+t('min'):'—';
@@ -796,7 +820,50 @@ function updateDraw(){
  $('finBtn').disabled=n<2||custom.done;
  $('makeHint').textContent=custom.done?t('hintDone'):drawing?(n<2?t('hintNeed2',{a:n}):t('hintDrawing',{a:n})):t('hintIdle');
  map.getCanvas().style.cursor=drawing?'crosshair':'';
+ renderFin();
 }
+const SWC=['#7c3aed','#1a73e8','#ea580c','#0f766e','#e11d48','#111827'];
+const elevMap={};
+const keyOf=r=>r.id+':'+(r===custom?custom.pts.map(q=>q.lng.toFixed(5)+q.lat.toFixed(5)).join()+(custom.round?'r':custom.loop?'l':'o'):'');
+async function calcElev(){
+ if(path.length<2)return;const key=keyOf(cur);if(elevMap[key])return;elevMap[key]='wait';renderFin();renderSum();
+ try{const n=Math.min(100,Math.max(2,Math.round(total/150)+1)),cs=[];for(let k=0;k<n;k++)cs.push(at(total*k/(n-1)).c);
+  const u='https://api.open-meteo.com/v1/elevation?latitude='+cs.map(c=>c[1].toFixed(5)).join()+'&longitude='+cs.map(c=>c[0].toFixed(5)).join();
+  const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json(),e=j.elevation;if(!e||e.length<2)throw 0;
+  const sm=e.map((v,i)=>(e[Math.max(0,i-1)]+v+e[Math.min(e.length-1,i+1)])/3);let a=0,d=0;
+  for(let i=1;i<sm.length;i++){const x=sm[i]-sm[i-1];if(x>0)a+=x;else d-=x}
+  elevMap[key]={a,d}}catch(e){elevMap[key]='na'}
+ renderFin();renderSum();
+}
+function rlen(r){const c=routeCoords(r);let m=0;for(let i=1;i<c.length;i++)m+=hav(c[i-1],c[i]);return m}
+function renderSum(){
+ const b=$('rtSum');if(cur===custom&&!(custom.done&&path.length>1)){b.hidden=true;return}
+ if(path.length<2){b.hidden=true;return}b.hidden=false;
+ const e=elevMap[keyOf(cur)],mins=Math.round(total/1000*(cur.kind==='ride'?3:6));
+ const asc=e&&e.a!==undefined?`<span>⬆ ~${Math.round(e.a)} m</span><span>⬇ ~${Math.round(e.d)} m</span>`:e==='wait'?`<span>⬆ …</span>`:'';
+ const loop=cur.path?hav(cur.path[0],cur.path[cur.path.length-1])<100:(cur.loop||cur.round);
+ b.innerHTML=`<h4>${cur.kind==='ride'?'🚲':'🏃'} ${esc(cur.name)}</h4><div class="big">${km(total)}<small>${t(cur.kind==='ride'?'sumKindRide':'sumKindRun')}${loop?' · '+t('sumLoop'):''}</small></div><div class="row2"><span>⏱ ~${mins} ${t('min')}</span><span>📍 ${t('sumStops',{a:cur.pts.length})}</span>${asc}</div>`;
+}
+let viewMode='over';
+function setView(v){
+ viewMode=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+ if(v!=='over'&&mode==='2d')setMode('3d');
+ follow=true;sw('swFollow',true);if(me)me.getElement().style.display=v==='eye'?'none':'';
+ if(path.length>1){bear=brg(at(pos).c,at(pos+90).c);update(true)}
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function svUrl(c,h){return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+c[1].toFixed(6)+','+c[0].toFixed(6)+(h!==undefined?'&heading='+Math.round((h+360)%360):'')}
+$('svBtn').onclick=()=>{if(path.length<2)return;const p=at(pos).c;window.open(svUrl(p,brg(p,at(pos+90).c)),'_blank','noopener')};
+function renderFin(){
+ const on=custom.done&&cur===custom;$('finCard').hidden=!on;if(!on)return;
+ $('fDist').textContent=km(total);const mins=Math.round(total/1000*(custom.kind==='ride'?3:6));$('fTime').textContent=mins+' '+t('min');
+ const e=elevMap[keyOf(cur)];$('fAsc').textContent=e&&e.a!==undefined?'~'+Math.round(e.a)+' m':'—';$('fDesc').textContent=e&&e.d!==undefined?'~'+Math.round(e.d)+' m':'—';
+ $('fNote').textContent=e==='wait'?t('fWait'):e==='na'?t('fNA'):e?t('fEst'):'';
+ const box=$('swColors');box.innerHTML='';SWC.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',c);b.setAttribute('aria-pressed',String(custom.color===c));
+  b.onclick=()=>{custom.color=c;custom.userColor=true;setRoute(custom,false)};box.appendChild(b)});
+ document.querySelectorAll('[data-bd]').forEach(b=>b.setAttribute('aria-pressed',String((custom.bd||'white')===b.dataset.bd)));
+}
+document.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{custom.bd=b.dataset.bd;setRoute(custom,false)});
 function ask(title,text,opts){
  return new Promise(res=>{$('dT').textContent=title;$('dP').textContent=text;const b=$('dB');b.innerHTML='';
   opts.forEach(o=>{const x=document.createElement('button');x.textContent=o.label;if(o.p)x.className='p';x.onclick=()=>{$('dlg').hidden=true;res(o.val)};b.appendChild(x)});
@@ -804,7 +871,7 @@ function ask(title,text,opts){
 }
 function toast(s){const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 $('drawBtn').onclick=()=>{
- if(cur!==custom||custom.done){custom.done=false;custom.round=false;setRoute(custom,false)}
+ if(cur!==custom||custom.done){custom.done=false;custom.round=false;custom.loop=false;setRoute(custom,false)}
  drawing=!drawing;updateDraw();
 };
 map.on('click',e=>{
@@ -812,15 +879,18 @@ map.on('click',e=>{
  custom.pts.push({n:null,lng:e.lngLat.lng,lat:e.lngLat.lat,ty:'park',d:null});
  setRoute(custom,false);
 });
-$('undoBtn').onclick=()=>{custom.pts.pop();custom.done=false;custom.round=false;setRoute(custom,false)};
-$('clearBtn').onclick=()=>{custom.pts=[];custom.done=false;custom.round=false;drawing=false;setRoute(custom,false)};
-$('finBtn').onclick=async()=>{
- if(custom.pts.length<2)return;drawing=false;
- const v=await ask(t('finQ'),t('finP'),[{label:t('oneWay'),val:false,p:true},{label:t('roundTrip'),val:true}]);
- custom.round=v;custom.done=true;setRoute(custom,false);fitAll();toast(t('doneToast',{a:km(total)+' · '+t(v?'roundTrip':'oneWay')}));
-};
+$('undoBtn').onclick=()=>{custom.pts.pop();custom.done=false;custom.round=false;custom.loop=false;setRoute(custom,false)};
+$('clearBtn').onclick=()=>{custom.pts=[];custom.done=false;custom.round=false;custom.loop=false;drawing=false;setRoute(custom,false)};
+async function finishRoute(){
+ if(custom.pts.length<2||custom.done)return;drawing=false;
+ const p=custom.pts,near=hav([p[0].lng,p[0].lat],[p[p.length-1].lng,p[p.length-1].lat])<100;
+ const v=await ask(t('finQ'),t('finP'),[{label:t('oneWay'),val:'one'},{label:t('roundTrip'),val:'round'},{label:t('loopOpt'),val:'loop',p:near}]);
+ custom.round=v==='round';custom.loop=v==='loop';custom.done=true;setRoute(custom,false);fitAll();
+ toast(t('doneToast',{a:km(total)+' · '+t(v==='round'?'roundTrip':v==='loop'?'loopOpt':'oneWay')}));
+}
+$('finBtn').onclick=finishRoute;
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
- custom.kind=b.dataset.kind;custom.color=custom.kind==='ride'?'#1a73e8':'#7c3aed';
+ custom.kind=b.dataset.kind;if(!custom.userColor)custom.color=custom.kind==='ride'?'#1a73e8':'#7c3aed';
  document.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  cur===custom?setRoute(custom,false):renderAll();
 });
