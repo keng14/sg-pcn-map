@@ -149,7 +149,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 .zcard .tip b{flex:none;min-width:34px;color:var(--c)}
 .zcard .loop{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 .zcard .btn{min-width:0;min-height:36px;font-size:12px;flex:none;padding:0 10px}
-.rcard .rx{margin-left:6px;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:10px;font-size:16px;cursor:pointer}.rcard .rx:hover,.rcard .rx:focus-visible{background:rgba(220,38,38,.12);outline:none}.pin.vtx{width:12px;height:12px;border-width:2px;font-size:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}.pin.pk{outline:3px solid rgba(124,58,237,.35)}.txt{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;margin:0 0 8px;border:1.5px solid #d1d5db;border-radius:12px;font:600 14px Inter,'Noto Sans Thai',sans-serif;background:#fff;color:inherit}.txt:focus{outline:2px solid #7c3aed;border-color:#7c3aed}
+.rcard .rx{margin-left:2px;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:10px;font-size:16px;cursor:pointer}.rcard .rx:hover,.rcard .rx:focus-visible{background:rgba(220,38,38,.12);outline:none}.pin.vtx{width:12px;height:12px;border-width:2px;font-size:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}.pin.pk{outline:3px solid rgba(124,58,237,.35)}.txt{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;margin:0 0 8px;border:1.5px solid #d1d5db;border-radius:12px;font:600 14px Inter,'Noto Sans Thai',sans-serif;background:#fff;color:inherit}.txt:focus{outline:2px solid #7c3aed;border-color:#7c3aed}
 .pin.ic{width:34px;height:34px;border-width:2.5px;overflow:visible;position:relative}.pin .pe{font-size:17px;line-height:1}.pin.ic b{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#111827;color:#fff;font:700 10px Inter,sans-serif;display:grid;place-items:center;border:1.5px solid #fff}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--orange);border:3px solid #fff;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 .me{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 0 6px rgba(15,118,110,.25),0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;font-size:20px;line-height:1;pointer-events:none}
@@ -239,7 +239,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
   <div class="pane" id="pane-routes">
    <div class="gpsInfo" id="gpsInfo" hidden aria-live="polite"></div>
    <div class="sec" data-open="1"><p class="h" data-i="curRt"></p><div class="sum" id="rtSum" hidden></div></div>
-   <div class="sec" data-open="1"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
+   <div class="sec" data-open="1"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div><div class="btns" id="restoreRow" hidden><button class="btn" id="restoreBtn"></button></div></div>
    <div class="sec"><p class="h" data-i="wxH"></p><div class="wx" id="wxCard"></div></div>
    <div class="sec"><p class="h" data-i="zoneH"></p><div class="btns" id="zoneChips" style="gap:6px"></div><div id="zoneCard"></div></div>
    <div class="sec"><p class="h" data-i="nearMrt"></p><ul class="near" id="nearList"></ul><p class="hint" id="mrtSrc"></p></div>
@@ -353,7 +353,7 @@ th:{howTitle:'วิธีใช้ (3 ขั้นตอน)',howSub:'ใช้
  dataH:'สวนและทางวิ่ง/ปั่น',pcn:'Park Connector (PCN)',cycle:'ทางจักรยาน LTA',parks:'สวนและเขตอนุรักษ์ NParks',sport:'สถานที่กีฬา ActiveSG',
  loading:'กำลังโหลด…',missing:'ไม่พบไฟล์ {a}',loaded:'{a} รายการ',
  camH:'กล้อง',follow:'กล้องตามเส้นทางตอนเล่น',lite:'โหมดประหยัด (เบา)',tilt:'เอียงมุมมอง',fit:'ดูทั้งเส้นทาง',
- nameRt:'ตั้งชื่อเส้นทาง เช่น วิ่งเช้าวันเสาร์',addRt:'เพิ่มเส้นทางใหม่',delRt:'ลบเส้นทางนี้',delQ:'ลบเส้นทางนี้ไหม?',delP:'ลบแล้วกู้คืนไม่ได้',delOk:'ลบ',delNo:'ยกเลิก',savedToast:'บันทึก "{a}" ไว้ในรายการแล้ว วาดเส้นทางใหม่ได้เลย',finishFirst:'กด "จบเส้นทาง" ก่อน แล้วค่อยเพิ่มเส้นทางใหม่',pickOff:'📍 เลือกจุดสำคัญ ({a}/{b})',pickOn:'✓ เสร็จสิ้นการเลือกจุด ({a}/{b})',pickHintOff:'หมุดจะมีแค่จุดเริ่ม–จบ กดปุ่มด้านบนเพื่อเลือกจุดสำคัญเพิ่มได้ ไม่เกิน {b} จุด',pickHintOn:'แตะบนเส้นทางเพื่อเพิ่มหมุด · แตะหมุดเพื่อลบ (เหลืออย่างน้อย 2 จุด)',pickMax:'หมุดเต็ม {b} จุดแล้ว แตะหมุดเพื่อลบก่อน',pickMin:'ต้องเหลืออย่างน้อย 2 จุด',pickFar:'แตะให้ใกล้เส้นทางมากกว่านี้',mineHint:'เส้นทางที่บันทึกไว้อยู่ในแท็บ "เส้นทาง" และจะอยู่ในเครื่องนี้',savedSub:'เส้นทางที่บันทึกไว้',drawH:'วาดเส้นทาง',drawOff:'เริ่มวาด · แตะแผนที่',drawOn:'กำลังวาด… แตะแผนที่',undo:'ลบจุดล่าสุด',finish:'จบเส้นทาง',
+ hideRt:'ซ่อนบนแผนที่',showRt:'แสดงบนแผนที่',delPre:'ลบออกจากรายการ (กู้คืนได้)',restoreRt:'↺ กู้คืนเส้นทางแนะนำที่ลบ',nameRt:'ตั้งชื่อเส้นทาง เช่น วิ่งเช้าวันเสาร์',addRt:'เพิ่มเส้นทางใหม่',delRt:'ลบเส้นทางนี้',delQ:'ลบเส้นทางนี้ไหม?',delP:'ลบแล้วกู้คืนไม่ได้',delOk:'ลบ',delNo:'ยกเลิก',savedToast:'บันทึก "{a}" ไว้ในรายการแล้ว วาดเส้นทางใหม่ได้เลย',finishFirst:'กด "จบเส้นทาง" ก่อน แล้วค่อยเพิ่มเส้นทางใหม่',pickOff:'📍 เลือกจุดสำคัญ ({a}/{b})',pickOn:'✓ เสร็จสิ้นการเลือกจุด ({a}/{b})',pickHintOff:'หมุดจะมีแค่จุดเริ่ม–จบ กดปุ่มด้านบนเพื่อเลือกจุดสำคัญเพิ่มได้ ไม่เกิน {b} จุด',pickHintOn:'แตะบนเส้นทางเพื่อเพิ่มหมุด · แตะหมุดเพื่อลบ (เหลืออย่างน้อย 2 จุด)',pickMax:'หมุดเต็ม {b} จุดแล้ว แตะหมุดเพื่อลบก่อน',pickMin:'ต้องเหลืออย่างน้อย 2 จุด',pickFar:'แตะให้ใกล้เส้นทางมากกว่านี้',mineHint:'เส้นทางที่บันทึกไว้อยู่ในแท็บ "เส้นทาง" และจะอยู่ในเครื่องนี้',savedSub:'เส้นทางที่บันทึกไว้',drawH:'วาดเส้นทาง',drawOff:'เริ่มวาด · แตะแผนที่',drawOn:'กำลังวาด… แตะแผนที่',undo:'ลบจุดล่าสุด',finish:'จบเส้นทาง',
  hintIdle:'กด "เริ่มวาด" แล้วแตะแผนที่ตามลำดับที่จะวิ่งหรือปั่น เสร็จแล้วกด "จบเส้นทาง"',hintNeed2:'ต้องมีอย่างน้อย 2 จุด (ตอนนี้ {a} จุด)',hintDrawing:'เพิ่มแล้ว {a} จุด · แตะต่อได้เลย หรือกด "จบเส้นทาง"',
  hintDone:'เส้นทางเสร็จแล้ว กดเล่นเพื่อพรีวิว หรือดาวน์โหลด GPX',
  kindH:'ประเภทกิจกรรม',saveH:'บันทึก',gpx:'ดาวน์โหลด GPX',clear:'ล้างเส้นทาง',photoHint:'กดจุดในแท็บ "จุดแวะ" เพื่อใส่รูปของคุณเองได้',
@@ -378,7 +378,7 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
  dataH:'Parks and running/cycling paths',pcn:'Park Connector (PCN)',cycle:'LTA cycling paths',parks:'NParks parks and reserves',sport:'ActiveSG sport facilities',
  loading:'Loading…',missing:'File {a} not found',loaded:'{a} items',
  camH:'Camera',follow:'Camera follows route when playing',lite:'Lite mode (faster)',tilt:'Tilt',fit:'Fit whole route',
- nameRt:'Name your route, e.g. Saturday run',addRt:'Add new route',delRt:'Delete this route',delQ:'Delete this route?',delP:'This cannot be undone',delOk:'Delete',delNo:'Cancel',savedToast:'Saved "{a}" to your list. Draw the next one!',finishFirst:'Press "Finish route" first, then add a new one',pickOff:'📍 Pick key stops ({a}/{b})',pickOn:'✓ Done picking ({a}/{b})',pickHintOff:'Only start and finish are pinned. Use the button above to pin up to {b} stops.',pickHintOn:'Tap the route to add a pin · tap a pin to remove it (keep at least 2)',pickMax:'{b} pins already. Tap a pin to remove one first',pickMin:'Keep at least 2 pins',pickFar:'Tap closer to the route',mineHint:'Saved routes appear in the "Routes" tab and stay on this device',savedSub:'Saved route',drawH:'Draw a route',drawOff:'Start drawing · tap map',drawOn:'Drawing… tap the map',undo:'Undo last point',finish:'Finish route',
+ hideRt:'Hide on map',showRt:'Show on map',delPre:'Remove from list (can restore)',restoreRt:'↺ Restore removed sample routes',nameRt:'Name your route, e.g. Saturday run',addRt:'Add new route',delRt:'Delete this route',delQ:'Delete this route?',delP:'This cannot be undone',delOk:'Delete',delNo:'Cancel',savedToast:'Saved "{a}" to your list. Draw the next one!',finishFirst:'Press "Finish route" first, then add a new one',pickOff:'📍 Pick key stops ({a}/{b})',pickOn:'✓ Done picking ({a}/{b})',pickHintOff:'Only start and finish are pinned. Use the button above to pin up to {b} stops.',pickHintOn:'Tap the route to add a pin · tap a pin to remove it (keep at least 2)',pickMax:'{b} pins already. Tap a pin to remove one first',pickMin:'Keep at least 2 pins',pickFar:'Tap closer to the route',mineHint:'Saved routes appear in the "Routes" tab and stay on this device',savedSub:'Saved route',drawH:'Draw a route',drawOff:'Start drawing · tap map',drawOn:'Drawing… tap the map',undo:'Undo last point',finish:'Finish route',
  hintIdle:'Press "Start drawing", then tap the map in the order you will run or ride. Press "Finish route" when done.',hintNeed2:'Need at least 2 points (now {a})',hintDrawing:'{a} points added · keep tapping, or press "Finish route"',
  hintDone:'Route saved. Press Play to preview, or download the GPX.',
  kindH:'Activity',saveH:'Save',gpx:'Download GPX',clear:'Clear route',photoHint:'Tap a stop in the "Stops" tab to add your own photo.',
@@ -444,6 +444,10 @@ ROUTES.forEach(r=>r.pts.forEach(q=>{if(r.path&&q.pi!=null){q.lng=r.path[q.pi][0]
 ROUTES.forEach(r=>{r.prof=r.kind==='ride'?'bike':'foot';r.orig=r.path.slice();r.pts.forEach(q=>q._ll=[q.lng,q.lat]);r.via=r.id==='macritchie'?r.path.filter((_,i,a)=>i%4===0||i===a.length-1):r.path.slice()});
 const custom={id:'custom',name:'',sub:{},kind:'run',color:'#7c3aed',pts:[],round:false,done:false};
 const MINE=[],MAXPIN=3;
+const jl=k=>{try{return new Set(JSON.parse(store.get(k)||'[]'))}catch(e){return new Set()}};
+const HID=jl('rthid1'),DEL=jl('rtdel1');ROUTES.forEach(r=>r.del=DEL.has(r.id));
+const saveSets=()=>{store.set('rthid1',JSON.stringify([...HID]));store.set('rtdel1',JSON.stringify([...DEL]))};
+const firstRoute=()=>ROUTES.find(r=>!r.del)||custom;
 const all=[...ROUTES,custom];
 function ROUTES_I18N(){custom.name=custom.title||t('custom');custom.sub={th:T.th.customSub,en:T.en.customSub}}
 const pname=(q,i)=>q.n||t('stopN',{a:i+1});
@@ -670,7 +674,7 @@ function renderZoneChips(){
 function renderZoneCard(){
  const box=$('zoneCard');box.innerHTML='';if(!selZone)return;
  const z=zById(selZone),inf=pcnInfo[z.loop],card=document.createElement('div');card.className='zcard';card.style.setProperty('--c',z.color);
- const pre=z.routes.map(id=>ROUTES.find(r=>r.id===id)).filter(Boolean);
+ const pre=z.routes.map(id=>ROUTES.find(r=>r.id===id)).filter(r=>r&&!r.del);
  card.innerHTML=`<h4>${esc(z.name[lang])}</h4><p>${esc(z.blurb[lang])}</p>
   <div class="tip"><b>🏃 ${t('zRun')}</b><span>${esc(z.run[lang])}</span></div>
   <div class="tip"><b>🚲 ${t('zRide')}</b><span>${esc(z.ride[lang])}</span></div>
@@ -792,9 +796,12 @@ function renderNear(){
 /* ================= แสดงผลรายการ ================= */
 function renderAll(){
  const rc=$('routeCards');rc.innerHTML='';
- all.filter(r=>!selZone||r===custom||r.mine||zById(selZone).routes.includes(r.id)).forEach(r=>{const b=document.createElement('button');b.className='rcard';b.setAttribute('aria-pressed',String(r===cur));
-  b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${esc(r.name)}</b><small>${esc(r.sub[lang]||'')}</small></span>${r===custom&&!r.done?'':'<em>'+km(rlen(r))+'</em>'}${r.mine?'<span class="rx" role="button" tabindex="0" aria-label="'+esc(t('delRt'))+'">🗑</span>':''}`;
-  b.onclick=()=>setRoute(r);const x=b.querySelector('.rx');if(x){const go=ev=>{ev.stopPropagation();ev.preventDefault();delMine(r)};x.onclick=go;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' ')go(ev)}}rc.appendChild(b)});
+ all.filter(r=>!r.del).filter(r=>!selZone||r===custom||r.mine||zById(selZone).routes.includes(r.id)).forEach(r=>{const b=document.createElement('button');b.className='rcard';b.setAttribute('aria-pressed',String(r===cur));
+  b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${esc(r.name)}</b><small>${esc(r.sub[lang]||'')}</small></span>${r===custom&&!r.done?'':'<em>'+km(rlen(r))+'</em>'}${r!==custom?'<span class="rx ev" role="button" tabindex="0" aria-pressed="'+(!HID.has(r.id))+'" aria-label="'+esc(t(HID.has(r.id)?'showRt':'hideRt'))+'">'+(HID.has(r.id)?'🚫':'👁')+'</span><span class="rx dl" role="button" tabindex="0" aria-label="'+esc(t(r.mine?'delRt':'delPre'))+'">🗑</span>':''}`;
+  b.onclick=()=>setRoute(r);
+  const bind=(sel,fn)=>{const x=b.querySelector(sel);if(!x)return;const go=ev=>{ev.stopPropagation();ev.preventDefault();fn(r)};x.onclick=go;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' ')go(ev)}};
+  bind('.ev',toggleRt);bind('.dl',delRoute);rc.appendChild(b)});
+ $('restoreRow').hidden=!ROUTES.some(r=>r.del);$('restoreBtn').textContent=t('restoreRt');
  $('stDist').textContent=total?km(total):'—';
  $('stRun').textContent=total?Math.round(total/1000*6)+' '+t('min'):'—';
  $('stRide').textContent=total?Math.round(total/1000*3)+' '+t('min'):'—';
@@ -845,13 +852,11 @@ function hawkerLine(){
 
 
 /* ===== เส้นทางแนะนำทั้งหมด เปิด/ปิดได้ (วิ่ง / ปั่น) ===== */
-function routesFC(){return{type:'FeatureCollection',features:ROUTES.concat(MINE).filter(r=>r.path&&r.path.length>1).map(r=>({type:'Feature',properties:{id:r.id,kind:r.kind,color:r.color,name:r.name},geometry:{type:'LineString',coordinates:r.path}}))}}
+function routesFC(){return{type:'FeatureCollection',features:ROUTES.concat(MINE).filter(r=>r.path&&r.path.length>1&&!r.del&&!HID.has(r.id)).map(r=>({type:'Feature',properties:{id:r.id,kind:r.kind,color:r.color,name:r.name},geometry:{type:'LineString',coordinates:r.path}}))}}
 function updAllRoutes(){const s=map.getSource('allrt');s&&s.setData(routesFC())}
 function addAllRoutes(){
  map.addSource('allrt',{type:'geojson',data:routesFC()});
  const bf=map.getLayer('route-casing')?'route-casing':undefined;
- map.addLayer({id:'rt-feat',type:'line',source:'allrt',filter:['==',['get','id'],'marina'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],9,2.5,16,5],'line-opacity':.85}},bf);
- map.on('click','rt-feat',e=>{if(drawing)return;const r=all.find(x=>x.id==='marina');if(r&&r!==cur)setRoute(r)});
  ['run','ride'].forEach(k=>{
   map.addLayer({id:'rt-'+k,type:'line',source:'allrt',filter:['==',['get','kind'],k],layout:{visibility:'none','line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],9,2.5,16,5],'line-opacity':.85,'line-dasharray':k==='ride'?[2,1.2]:[1,0]}},bf);
   map.on('click','rt-'+k,e=>{if(drawing)return;const r=all.find(x=>x.id===e.features[0].properties.id);if(r&&r!==cur)setRoute(r)});
@@ -1223,12 +1228,16 @@ $('addBtn').onclick=()=>{
  if(custom.done){const r=commitCustom();if(r)toast(t('savedToast',{a:r.name}))}
  resetCustom();setTab('make');drawing=true;setRoute(custom,false);updateDraw();
 };
-async function delMine(r){
- if(!r||!r.mine)return;const v=await ask(t('delQ'),r.name+' · '+t('delP'),[{label:t('delNo'),val:0},{label:t('delOk'),val:1,p:true}]);if(!v)return;
- const i=MINE.indexOf(r);if(i>=0)MINE.splice(i,1);const j=all.indexOf(r);if(j>=0)all.splice(j,1);saveMine();updAllRoutes();
- if(cur===r)setRoute(ROUTES[0]);else renderAll();
+function toggleRt(r){HID.has(r.id)?HID.delete(r.id):HID.add(r.id);saveSets();updAllRoutes();renderAll()}
+async function delRoute(r){
+ if(!r||r===custom)return;const v=await ask(t('delQ'),r.name+' · '+t(r.mine?'delP':'delPre'),[{label:t('delNo'),val:0},{label:t('delOk'),val:1,p:true}]);if(!v)return;
+ if(r.mine){const i=MINE.indexOf(r);if(i>=0)MINE.splice(i,1);const j=all.indexOf(r);if(j>=0)all.splice(j,1);saveMine()}
+ else{r.del=true;DEL.add(r.id)}
+ HID.delete(r.id);saveSets();updAllRoutes();
+ if(cur===r)setRoute(firstRoute());else renderAll();
 }
-$('delBtn').onclick=()=>delMine(cur);
+$('restoreBtn').onclick=()=>{ROUTES.forEach(r=>r.del=false);DEL.clear();saveSets();updAllRoutes();renderAll()};
+$('delBtn').onclick=()=>delRoute(cur);
 window.addEventListener('pagehide',()=>{if(custom.done&&custom.path){commitCustom();custom.done=false;custom.path=null;custom.pts=[]}});
 async function finishRoute(){
  if(custom.pts.length<2||custom.done)return;drawing=false;
@@ -1403,7 +1412,7 @@ map.on('load',()=>{
  map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':ROUTES[0].color,'line-width':5}});
  map.addLayer({id:'done-line',type:'line',source:'done',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0F766E','line-width':5}});
  loadStations();if((navigator.hardwareConcurrency||8)<=4)setLite(true);
- Object.keys(LS).forEach(k=>setLayer(k,LS[k]));setRoute(ROUTES[0]);handleHash();
+ Object.keys(LS).forEach(k=>setLayer(k,LS[k]));setRoute(firstRoute());handleHash();
 });
 if(!mapOk){try{setRoute(ROUTES[0],false)}catch(e){console.error(e)}}
 map.on('idle',collectTiles);
