@@ -62,7 +62,6 @@ button,input,select{font:inherit}button{cursor:pointer}
 #play{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:18px;flex:none}
 #prog{flex:1;min-width:0}#progInfo{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 #speed{height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 8px;flex:none}
-.sunrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:4px 0 8px;font-size:13px}.sunrow output{font-weight:600;color:var(--ink)}.sunrow input{grid-column:1}.sunrow .btn{grid-column:2;min-width:0;flex:none;min-height:40px;padding:0 14px}
 input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)}#prog input{height:28px}
 #tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
 #tabs button{border:0;background:transparent;min-height:50px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-bottom:3px solid transparent;padding:0 2px}
@@ -239,9 +238,9 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
   <div class="pane" id="pane-routes">
    <div class="gpsInfo" id="gpsInfo" hidden aria-live="polite"></div>
    <div class="sec" data-open="1"><p class="h" data-i="curRt"></p><div class="sum" id="rtSum" hidden></div></div>
+   <div class="sec" data-open="1"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
    <div class="sec"><p class="h" data-i="wxH"></p><div class="wx" id="wxCard"></div></div>
    <div class="sec"><p class="h" data-i="zoneH"></p><div class="btns" id="zoneChips" style="gap:6px"></div><div id="zoneCard"></div></div>
-   <div class="sec" data-open="1"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
    <div class="sec"><p class="h" data-i="nearMrt"></p><ul class="near" id="nearList"></ul><p class="hint" id="mrtSrc"></p></div>
    <div class="sec"><p class="h" data-i="summary"></p>
     <div class="stats"><div class="stat"><b id="stDist">—</b><small data-i="dist"></small></div><div class="stat"><b id="stRun">—</b><small data-i="run"></small></div><div class="stat"><b id="stRide">—</b><small data-i="ride"></small></div></div>
@@ -257,9 +256,8 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
     <div class="svcLg" id="svcLg1"></div>
     <div class="row"><span>🎨 <span data-i="zonesL"></span></span><button id="swZones" class="switch" role="switch" aria-checked="true" data-ia="zonesL"></button></div>
     <div class="row"><span>🏷️ <span data-i="labels"></span></span><button id="swLabels" class="switch" role="switch" aria-checked="true" data-ia="labels"></button></div>
-    <div class="row"><span>🏙️ <span data-i="b3d"></span></span><button id="swB3d" class="switch" role="switch" aria-checked="true" data-ia="b3d"></button></div>
-    <div class="row"><span>🌤️ <span data-i="sunShadow"></span></span><button id="swSun" class="switch" role="switch" aria-checked="true" data-ia="sunShadow"></button></div>
-    <div class="sunrow"><label for="sunT" data-i="sunTime"></label><output id="sunO" for="sunT"></output><input id="sunT" type="range" min="6" max="19" step="0.25" value="16"><button id="sunNow" class="btn" type="button" data-i="sunNow"></button></div></div>
+    <div class="row"><span>🏙️ <span data-i="b3d"></span></span><button id="swB3d" class="switch" role="switch" aria-checked="true" data-ia="b3d"></button></div></div>
+
    <div class="sec"><p class="h" data-i="transitH"></p>
     <div class="row"><span data-i="mrt"></span><button id="swMrt" class="switch" role="switch" aria-checked="true" data-ia="mrt"></button></div>
     <div class="row"><span>🚇 <span data-i="mline"></span><small id="stMline"></small></span><button id="swMline" class="switch" role="switch" aria-checked="true" data-ia="mline"></button></div>
@@ -873,13 +871,9 @@ function applySun(){
  [['sh-lo',12],['sh-mid',40],['sh-hi',110]].forEach(([id,h])=>{if(!map.getLayer(id))return;const px=h*k/mpp14;
   map.setPaintProperty(id,'fill-translate',['interpolate',['exponential',2],['zoom'],14,['literal',[+(ex*px).toFixed(2),+(sy*px).toFixed(2)]],19,['literal',[+(ex*px*32).toFixed(1),+(sy*px*32).toFixed(1)]]]);
   map.setPaintProperty(id,'fill-opacity',+(.2+.1*(1-f)).toFixed(2))});
- $('sunO').textContent=sunS.day?`${hmTxt(sunS.h)} · ☀ ${Math.round(el)}°`:`${hmTxt(sunS.h)} · ${t('sunNight')}`;
  applyB();
 }
-function initSun(){const n=sgNow().h;sunS.h=n>=7&&n<=18.5?n:16;$('sunT').value=sunS.h}
-$('sunT').oninput=e=>{sunS.h=+e.target.value;applySun()};
-$('sunNow').onclick=()=>{sunS.h=sgNow().h;$('sunT').value=Math.max(6,Math.min(19,sunS.h));applySun()};
-$('swSun').onclick=()=>{sunS.on=!sunS.on;sw('swSun',sunS.on);applyB()};
+function initSun(){const n=sgNow().h;sunS.h=n>=7&&n<=18.5?n:16}
 
 /* ================= ชั้นข้อมูล (PCN / จักรยาน / สวน / กีฬา) ================= */
 const PAL=['#1a73e8','#188038','#e37400','#a142f4','#d93025','#12b5cb','#f9ab00','#7cb342'];
