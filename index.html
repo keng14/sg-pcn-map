@@ -251,7 +251,8 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  <div class="row"><span>🎨 <span data-i="zonesL"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="zones"></button></div>
  <div class="row"><span>🏷️ <span data-i="labels"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="labels"></button></div>
  <div class="row"><span>🏙️ <span data-i="b3d"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="b3d"></button></div>
- <div class="row"><span>🚇 <span data-i="mrtAll"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="mrt"></button></div>
+ <div class="row"><span>🚉 <span data-i="mrt"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="mrt" data-ia="mrt"></button></div>
+ <div class="row"><span>🚇 <span data-i="mline"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="mline" data-ia="mline"></button></div>
  <div class="row"><span>🟢 PCN</span><button class="switch" role="switch" aria-checked="false" data-layer="pcn"></button></div>
  <div class="row"><span>🏟️ ActiveSG</span><button class="switch" role="switch" aria-checked="false" data-layer="sport"></button></div>
  <div class="row"><span>🌳 NParks</span><button class="switch" role="switch" aria-checked="false" data-layer="parks"></button></div>
@@ -643,8 +644,12 @@ function renderMlegend(){
   b.onclick=()=>{mlActive.has(L.code)?mlActive.delete(L.code):mlActive.add(L.code);b.setAttribute('aria-pressed',String(mlActive.has(L.code)));applyMlFilter()};
   box.appendChild(b)});
 }
-function showMline(v){sw('swMline',v);ML_LAYERS.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));if(map.getLayer('mrt-lbl'))map.setPaintProperty('mrt-lbl','text-opacity',v?0:1);$('mlegend').hidden=!v;mrtSync()}
-$('swMline').onclick=()=>showMline($('swMline').getAttribute('aria-checked')!=='true');
+function applyMrt(){
+ const st=LS.mrt,ln=LS.mline,vis=(ids,v)=>ids.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));
+ vis(['mrt-dot','mrt-lbl'],st);vis(['mrt-line-casing','mrt-line','mrt-arr-f','mrt-arr-b','mrt-term','mrt-st-dot'],ln);vis(['mrt-st-lbl'],st&&ln);
+ if(map.getLayer('mrt-lbl'))map.setPaintProperty('mrt-lbl','text-opacity',ln?0:1);
+ sw('swMrt',st);sw('swMline',ln);$('mlegend').hidden=!ln;syncSw('mrt');syncSw('mline');
+}
 
 /* ================= MRT ================= */
 let stations=[],stMode='tiles',stMap={};
@@ -756,18 +761,17 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
 $('grab').onclick=()=>{const open=$('grab').getAttribute('aria-expanded')==='true';$('grab').setAttribute('aria-expanded',String(!open));$('panes').hidden=$('tabs').hidden=open};
 $('swFollow').onclick=()=>{follow=!follow;sw('swFollow',follow)};
 $('swLite').onclick=()=>setLite(!lite);
-function showStations(v){sw('swMrt',v);['mrt-dot','mrt-lbl'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));mrtSync()}
-function mrtSync(){LS.mrt=$('swMrt').getAttribute('aria-checked')==='true'||$('swMline').getAttribute('aria-checked')==='true';syncSw('mrt')}
-$('swMrt').onclick=()=>showStations($('swMrt').getAttribute('aria-checked')!=='true');
+$('swMrt').onclick=()=>setLayer('mrt',!LS.mrt);
+$('swMline').onclick=()=>setLayer('mline',!LS.mline);
 /* ===== ศูนย์รวมการเปิด/ปิดชั้น (ใช้ร่วมกันทั้งแท็บและปุ่มลอยบนแผนที่) ===== */
-const LS={zones:true,labels:true,b3d:true,mrt:true,pcn:false,cycle:false,parks:false,sport:false};
+const LS={zones:true,labels:true,b3d:true,mrt:true,mline:true,pcn:false,cycle:false,parks:false,sport:false};
 function syncSw(k){document.querySelectorAll('[data-layer="'+k+'"]').forEach(e=>e.setAttribute('aria-checked',String(LS[k])))}
 function setLayer(k,v){
  LS[k]=v;syncSw(k);
  if(k==='labels'){baseSym.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));sw('swLabels',v)}
  else if(k==='b3d'){applyB();sw('swB3d',v)}
  else if(k==='zones'){['zone-fill','zone-line','zone-lbl'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));sw('swZones',v)}
- else if(k==='mrt'){showStations(v);showMline(v);LS.mrt=v;syncSw('mrt')}
+ else if(k==='mrt'||k==='mline'){applyMrt()}
  else if(LAYERS[k]){sw(LAYERS[k].sw,v);if(v)loadLayer(k);LAYERS[k].ids.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'))}
 }
 $('swLabels').onclick=()=>setLayer('labels',!LS.labels);
