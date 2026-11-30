@@ -1,381 +1,396 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PCN และเส้นทางวิ่ง-ปั่น สิงคโปร์</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Singapore Run &amp; Ride 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
-:root{--blue:#1a73e8;--text:#202124;--sub:#5f6368;--line:#dadce0;--shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+:root{--teal:#0F766E;--teal-d:#0b5c56;--teal-l:#e6f4f2;--ink:#0F172A;--sub:#475569;--line:#e2e8f0;--card:#fff;--orange:#EA580C;--tap:44px}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:Roboto,"Noto Sans Thai",system-ui,sans-serif;color:var(--text);overflow:hidden}
-#map{position:absolute;inset:0}
-.panel{position:absolute;background:#fff;border-radius:12px;box-shadow:var(--shadow);z-index:1000}
-#searchBox{top:12px;left:12px;right:12px;display:flex;align-items:center;gap:6px;padding:0 8px 0 16px;height:48px}
-#searchBox svg{flex:none;fill:var(--sub)}
-#q{flex:1;border:0;outline:0;font-size:16px;font-family:inherit;min-width:0}
-#sheet{left:12px;right:12px;bottom:12px;max-height:46vh;overflow:auto;padding:14px 16px 16px;top:auto}
-h2{font-size:15px;margin:14px 0 6px;font-weight:500}
-h2:first-child{margin-top:0}
-.muted{color:var(--sub);font-size:13px;line-height:1.5}
-.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px;color:var(--blue);cursor:pointer}
-.btn.solid{background:var(--blue);color:#fff;border-color:var(--blue)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-ul{list-style:none;margin:0;padding:0}
-li.loop{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #f1f3f4;cursor:pointer}
-li.loop:hover{background:#f8f9fa}
-li.loop .dot{width:12px;height:12px;border-radius:50%;flex:none}
-li.loop .nm{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li.loop .km{font-size:13px;color:var(--sub);white-space:nowrap}
-.legend{display:flex;gap:14px;font-size:13px;color:var(--sub);flex-wrap:wrap}
-.legend i{display:inline-block;width:26px;height:0;vertical-align:middle;margin-right:6px;border-top:4px solid}
-.kind label{font-size:14px;margin-right:12px}
-#status{font-size:13px;color:var(--sub);margin-top:6px}
-.rir{background:#e6f4ea;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6}
-.rir a{color:var(--blue)}
-.attr{position:absolute;right:10px;bottom:0;font-size:11px;color:var(--sub);z-index:900;background:rgba(255,255,255,.8);padding:2px 6px;border-radius:4px}
-@media (min-width:700px){
-  #searchBox{left:12px;right:auto;width:360px}
-  #sheet{top:72px;bottom:12px;left:12px;right:auto;width:360px;max-height:none}
+html,body,#map{margin:0;height:100%;width:100%}
+body{font-family:Inter,"Noto Sans Thai",system-ui,sans-serif;color:var(--ink);overflow:hidden;background:#eef0ee}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* ---------- ป้ายชื่อ ---------- */
+#brand{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:3;background:var(--card);border-radius:999px;padding:8px 14px;box-shadow:0 2px 8px rgba(15,23,42,.2);font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+#brand i{width:10px;height:10px;border-radius:50%;background:var(--orange);display:inline-block}
+
+/* ---------- การ์ดจุดแวะ ---------- */
+#wp{position:absolute;z-index:3;top:calc(56px + env(safe-area-inset-top));left:10px;right:10px;max-width:360px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,.25);transition:opacity .25s,transform .25s}
+#wp[hidden]{display:none}
+#wp .art{height:120px;position:relative;background:#cfe8f2}
+#wp .art svg,#wp .art img{width:100%;height:100%;object-fit:cover;display:block}
+#wp .num{position:absolute;left:10px;top:10px;background:var(--orange);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px}
+#wp .x{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px;line-height:1}
+#wp .txt{padding:10px 14px 12px}
+#wp h3{margin:0;font-size:16px}
+#wp p{margin:4px 0 8px;font-size:13px;color:var(--sub);line-height:1.5}
+#wp .photo{display:inline-block;min-height:36px;line-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff}
+
+/* ---------- แผงควบคุม ---------- */
+#sheet{position:absolute;z-index:3;left:8px;right:8px;bottom:8px;background:var(--card);border-radius:18px;box-shadow:0 -2px 18px rgba(15,23,42,.22);padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;max-height:52vh}
+#grab{border:0;background:transparent;height:24px;display:flex;align-items:center;justify-content:center;flex:none}
+#grab span{width:40px;height:5px;border-radius:3px;background:#cbd5e1}
+#player{display:flex;align-items:center;gap:10px;padding:0 14px 8px;flex:none}
+#play{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:18px;flex:none}
+#prog{flex:1;min-width:0}
+#progInfo{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#speed{height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 8px;flex:none}
+input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)}
+#prog input{height:28px}
+
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
+#tabs button{border:0;background:transparent;min-height:48px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-bottom:3px solid transparent}
+#tabs button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-selected=true]{color:var(--teal);font-weight:600;border-bottom-color:var(--teal)}
+#panes{overflow:auto;padding:12px 14px 14px;flex:1}
+.pane[hidden]{display:none}
+.h{font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+.sec{margin-bottom:16px}.sec:last-child{margin-bottom:0}
+
+.rcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;min-height:60px}
+.rcard[aria-pressed=true]{border-color:var(--teal);background:var(--teal-l)}
+.rcard .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
+.rcard b{display:block;font-size:14px}.rcard small{color:var(--sub);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f8fafc;border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:16px}.stat small{font-size:11px;color:var(--sub)}
+
+.list{list-style:none;margin:0;padding:0}
+.list li button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;min-height:52px;padding:6px 4px;border-bottom:1px solid #f1f5f9}
+.list .n{width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
+.list .n.on{background:var(--teal)}
+.list small{color:var(--sub);font-size:12px;display:block}
+
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{min-height:var(--tap);border:1px solid var(--line);background:#fff;border-radius:10px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);gap:12px;font-size:14px}
+.lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.lbl output{color:var(--ink);font-weight:600}
+.switch{position:relative;flex:none;width:52px;height:32px;border:0;border-radius:999px;background:#94a3b8;transition:background .2s}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked=true]{background:var(--teal)}.switch[aria-checked=true]::after{transform:translateX(20px)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;min-height:var(--tap);border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:14px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.btn.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+.hint{font-size:12px;color:var(--sub);line-height:1.5;margin:6px 0 0}
+
+.pin{width:28px;height:28px;border-radius:50%;background:var(--orange);border:3px solid #fff;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.me{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 6px rgba(15,118,110,.28)}
+
+@media(min-width:760px){
+ #sheet{left:12px;right:auto;bottom:12px;width:380px;max-height:calc(100vh - 24px)}
+ #wp{left:auto;right:60px;top:12px}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div id="map"></div>
+<div id="map" role="region" aria-label="แผนที่ 3 มิติสิงคโปร์"></div>
+<div id="brand"><i></i>Singapore Run &amp; Ride</div>
 
-<div id="searchBox" class="panel">
-  <svg width="20" height="20" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.49 21.49 20zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></svg>
-<input id="q" placeholder="ค้นหาวง PCN เช่น Coast, Round, Punggol">
-</div>
-
-<div id="sheet" class="panel">
-  <h2>วง PCN (Park Connector Loop)</h2>
-  <div id="status">กำลังโหลดข้อมูลจาก data.gov.sg…</div>
-  <div class="row" style="margin-top:8px">
-    <input type="file" id="pcnFile" accept=".geojson,.json" hidden>
-    <button class="btn" id="pcnBtn" style="display:none" onclick="document.getElementById('pcnFile').click()">อัปโหลด GeoJSON ของ PCN</button>
+<aside id="wp" hidden aria-live="polite">
+  <div class="art"><span class="num" id="wpNum"></span><button class="x" id="wpClose" aria-label="ปิด">×</button><div id="wpArt"></div></div>
+  <div class="txt"><h3 id="wpTitle"></h3><p id="wpDesc"></p>
+    <label class="photo">เพิ่มรูปของฉัน<input type="file" id="photoIn" accept="image/*" hidden></label>
   </div>
-  <div class="row" style="margin:6px 0 2px">
-    <button class="btn" onclick="setAllLoops(true)">เปิดทั้งหมด</button>
-    <button class="btn" onclick="setAllLoops(false)">ปิดทั้งหมด</button>
+</aside>
+
+<section id="sheet" aria-label="แผงควบคุม">
+  <button id="grab" aria-label="พับหรือขยายแผง" aria-expanded="true"><span></span></button>
+  <div id="player">
+    <button id="play" aria-label="เล่นพรีวิว">▶</button>
+    <div id="prog">
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="ตำแหน่งบนเส้นทาง">
+      <div id="progInfo"><span id="distNow">0.0 กม.</span><span id="distAll">—</span></div>
+    </div>
+    <select id="speed" aria-label="ความเร็วพรีวิว"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
   </div>
-  <ul id="loops"></ul>
 
-  <h2>เส้นทางจักรยาน (LTA)</h2>
-  <label class="muted" style="display:flex;align-items:center;gap:8px;cursor:pointer">
-    <input type="checkbox" id="cycleToggle" disabled> แสดงเส้นทางจักรยาน LTA + Town Council
-  </label>
-  <div class="muted" id="cycleStatus" style="margin-top:4px">กำลังโหลด…</div>
-
-  <h2>สวนและเขตอนุรักษ์ (NParks)</h2>
-  <label class="muted" style="display:flex;align-items:center;gap:8px;cursor:pointer">
-    <input type="checkbox" id="parksToggle"> แสดงพื้นที่สวนและเขตอนุรักษ์
-  </label>
-  <div class="muted" id="parksStatus" style="margin-top:4px">กำลังโหลด…</div>
-
-  <h2>สถานที่กีฬา (ActiveSG)</h2>
-  <label class="muted" style="display:flex;align-items:center;gap:8px;cursor:pointer">
-    <input type="checkbox" id="sportsToggle" checked> แสดงจุดสถานที่กีฬา
-  </label>
-  <div class="muted" id="sportsStatus" style="margin-top:4px">กำลังโหลด…</div>
-
-  <h2>เส้นทางของฉัน</h2>
-  <div class="kind">
-    <label><input type="radio" name="kind" value="ride" checked> ปั่นจักรยาน</label>
-    <label><input type="radio" name="kind" value="run"> วิ่ง</label>
+  <div id="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="routes"><svg viewBox="0 0 24 24"><path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17c6 0 4-8 10-8"/></svg>เส้นทาง</button>
+    <button role="tab" aria-selected="false" data-tab="stops"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>จุดแวะ</button>
+    <button role="tab" aria-selected="false" data-tab="view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>มุมมอง</button>
+    <button role="tab" aria-selected="false" data-tab="make"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>สร้างเอง</button>
   </div>
-  <div class="row" style="margin-top:8px">
-    <button class="btn solid" onclick="document.getElementById('file').click()">นำเข้า GPX / GeoJSON</button>
-    <button class="btn" onclick="clearOwn()">ล้างเส้นทาง</button>
+
+  <div id="panes">
+    <div class="pane" id="pane-routes">
+      <div class="sec"><p class="h">เลือกเส้นทาง</p><div id="routeCards"></div></div>
+      <div class="sec"><p class="h">สรุปเส้นทาง</p>
+        <div class="stats"><div class="stat"><b id="stDist">—</b><small>ระยะทาง</small></div><div class="stat"><b id="stRun">—</b><small>วิ่ง</small></div><div class="stat"><b id="stRide">—</b><small>ปั่น</small></div></div>
+        <p class="hint">เส้นทางเป็นเส้นโดยประมาณที่ลากเชื่อมระหว่างจุดแวะ ไม่ได้ตามทางเดินจริงทุกช่วง ใช้ดูภาพรวมและบรรยากาศ</p></div>
+    </div>
+
+    <div class="pane" id="pane-stops" hidden>
+      <p class="h">จุดแวะตามเส้นทาง</p>
+      <ul class="list" id="stopList"></ul>
+    </div>
+
+    <div class="pane" id="pane-view" hidden>
+      <div class="sec"><p class="h">แสงและเวลา</p>
+        <div class="seg" id="timeSeg">
+          <button data-time="morning" aria-pressed="false">เช้า</button>
+          <button data-time="noon" aria-pressed="true">กลางวัน</button>
+          <button data-time="evening" aria-pressed="false">เย็น</button>
+          <button data-time="night" aria-pressed="false">กลางคืน</button>
+        </div></div>
+      <div class="sec"><p class="h">กล้องและอาคาร</p>
+        <div class="row"><span>อาคาร 3 มิติ</span><button id="sw3d" class="switch" role="switch" aria-checked="true" aria-label="อาคาร 3 มิติ"></button></div>
+        <div class="row"><span>กล้องตามเส้นทางตอนเล่น</span><button id="swFollow" class="switch" role="switch" aria-checked="true" aria-label="กล้องตามเส้นทาง"></button></div>
+        <label class="lbl" for="pitch"><span>เอียงมุมมอง</span><output id="pitchV">62°</output></label>
+        <input id="pitch" type="range" min="0" max="85" value="62">
+        <div class="btns" style="margin-top:6px"><button class="btn" id="reset">ดูทั้งเส้นทาง</button></div></div>
+    </div>
+
+    <div class="pane" id="pane-make" hidden>
+      <div class="sec"><p class="h">วาดเส้นทางของฉัน</p>
+        <div class="btns"><button class="btn" id="drawBtn">แตะแผนที่เพื่อเพิ่มจุด</button><button class="btn" id="undoBtn">ลบจุดล่าสุด</button></div>
+        <p class="hint" id="makeHint">เปิดโหมดวาด แล้วแตะแผนที่ตามลำดับที่จะวิ่งหรือปั่น เส้นจะเชื่อมจุดตรง ๆ</p></div>
+      <div class="sec"><p class="h">ประเภทกิจกรรม</p>
+        <div class="seg" style="grid-template-columns:repeat(2,1fr)" id="kindSeg">
+          <button data-kind="run" aria-pressed="true">วิ่ง</button><button data-kind="ride" aria-pressed="false">ปั่นจักรยาน</button></div></div>
+      <div class="sec"><p class="h">บันทึก</p>
+        <div class="btns"><button class="btn pri" id="gpxBtn">ดาวน์โหลด GPX</button><button class="btn" id="clearBtn">ล้างเส้นทาง</button></div>
+        <p class="hint">กดจุดแวะในแท็บ "จุดแวะ" เพื่อใส่รูปของคุณเองให้แต่ละจุดได้</p></div>
+    </div>
   </div>
-  <input type="file" id="file" accept=".gpx,.geojson,.json" multiple hidden>
-  <ul id="own"></ul>
-  <div class="muted" id="ownTotal" style="margin-top:6px"></div>
+</section>
 
-
-  <h2>Round Island Route (RIR)</h2>
-  <div class="rir">
-    เส้นทางต่อเนื่องรอบเกาะ วางแผนไว้ 150 กม. เฟสแรก 75 กม. เปิดใช้เมื่อ 22 ม.ค. 2022 ครอบคลุมฝั่งตะวันออกของเกาะ
-    <br><a href="https://pcn.nparks.gov.sg/know-our-pcn/rir/" target="_blank" rel="noopener">ดูรายละเอียดที่ NParks PCN ↗</a>
-  </div>
-</div>
-
-<div class="attr">ข้อมูล PCN: NParks / data.gov.sg (Open Data Licence)</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-const DATASET_ID = 'd_a69ef89737379f231d2ae93fd1c5707f'; // Park Connector Loop (NParks)
-const CYCLE_ID = 'd_8f468b25193f64be8a16fa7d8f60f553';   // Cycling Path Network (GEOJSON), LTA
-const COLORS = ['#1a73e8','#188038','#e37400','#a142f4','#d93025','#12b5cb','#f9ab00','#7cb342','#c2185b','#5e35b1'];
+/* ================= ข้อมูล ================= */
+const ROUTES = [
+ {id:'marina',name:'Marina Bay',en:'วิ่งรอบอ่าว · เส้นทางสั้นชมวิว',kind:'run',color:'#EA580C',pts:[
+  {n:'Merlion Park',lng:103.8545,lat:1.2868,t:'bay',d:'จุดเริ่มต้นยอดนิยม ถ่ายรูปกับสิงโตพ่นน้ำและวิวตึกริมอ่าว'},
+  {n:'Esplanade',lng:103.8555,lat:1.2899,t:'bay',d:'ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น'},
+  {n:'Singapore Flyer',lng:103.8631,lat:1.2893,t:'wheel',d:'ชิงช้าสวรรค์ยักษ์ มองเห็นเส้นทางวิ่งทั้งอ่าว'},
+  {n:'Gardens by the Bay',lng:103.8636,lat:1.2816,t:'garden',d:'ซูเปอร์ทรีและสวนกลางเมือง ทางวิ่งเรียบและกว้าง'},
+  {n:'Marina Bay Sands',lng:103.8607,lat:1.2834,t:'bay',d:'โรงแรมสามหอคู่สกายพาร์ค แลนด์มาร์กของอ่าว'},
+  {n:'Helix Bridge',lng:103.8601,lat:1.2876,t:'bridge',d:'สะพานเกลียวคู่ เดินข้ามกลับสู่จุดเริ่มต้น'}]},
+ {id:'ridges',name:'Southern Ridges',en:'วิ่งเทรลสวนสะพานลอยฟ้า',kind:'run',color:'#0F766E',pts:[
+  {n:'Kent Ridge Park',lng:103.7870,lat:1.2866,t:'park',d:'สวนเนินเขาเงียบสงบ ทางขึ้นลงชันเล็กน้อย'},
+  {n:'HortPark',lng:103.7999,lat:1.2790,t:'garden',d:'สวนพืชสวนและจุดเริ่มทางเดินลอยฟ้า'},
+  {n:'Telok Blangah Hill',lng:103.8097,lat:1.2735,t:'park',d:'ทางลาดชันผ่านป่าร่ม มีหอชมวิว'},
+  {n:'Henderson Waves',lng:103.8195,lat:1.2745,t:'bridge',d:'สะพานไม้คลื่นสูงที่สุดของสิงคโปร์ จุดถ่ายรูปห้ามพลาด'},
+  {n:'Mount Faber',lng:103.8200,lat:1.2711,t:'peak',d:'ยอดเขาปลายทาง มองเห็นท่าเรือและเกาะเซ็นโตซ่า'}]},
+ {id:'east',name:'East Coast Park',en:'ปั่นริมทะเลฝั่งตะวันออก',kind:'ride',color:'#1a73e8',pts:[
+  {n:'Marina Barrage',lng:103.8714,lat:1.2805,t:'bay',d:'ลานหญ้าอ่างเก็บน้ำกลางเมือง จุดว่าวยอดนิยม'},
+  {n:'ECP Fort Road',lng:103.8990,lat:1.2995,t:'beach',d:'ต้นทางสวนชายหาดยาวหลายกิโลเมตร มีเลนจักรยานแยก'},
+  {n:'East Coast Lagoon',lng:103.9310,lat:1.3010,t:'beach',d:'ลากูนและร้านอาหารริมทะเล จุดพักยอดนิยมของนักปั่น'}]}
+];
+const SUN={morning:{position:[1.15,110,55],color:'#ffe3c2',intensity:.55},noon:{position:[1.15,210,30],color:'#ffffff',intensity:.6},
+ evening:{position:[1.15,260,68],color:'#ffb27a',intensity:.5},night:{position:[1.15,210,80],color:'#8fa8d8',intensity:.3}};
 
-const map = L.map('map', { zoomControl: false }).setView([1.3521, 103.8198], 11);
-L.control.zoom({ position: 'bottomright' }).addTo(map);
-// แผนที่สีอ่อน มีชื่อถนนน้อย เพื่อให้เส้นทางเด่นขึ้น
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-  maxZoom: 16,
-  attribution: 'Tiles &copy; Esri'
-}).addTo(map);
-
-const loopLayers = {};   // name -> { layer, color, m, on }
-const ownRoutes = [];    // { layer, kind, name, m }
-
-// ---- geo helpers ----
-function hav(a, b) {
-  const R = 6371000, rad = Math.PI / 180;
-  const dLat = (b[1] - a[1]) * rad, dLng = (b[0] - a[0]) * rad;
-  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
-}
-function lineM(coords) {
-  let m = 0;
-  for (let i = 1; i < coords.length; i++) m += hav(coords[i - 1], coords[i]);
-  return m;
-}
-function geomM(g) {
-  if (!g) return 0;
-  if (g.type === 'LineString') return lineM(g.coordinates);
-  if (g.type === 'MultiLineString') return g.coordinates.reduce((s, c) => s + lineM(c), 0);
-  return 0;
-}
-const fmtKm = m => (m / 1000).toFixed(1) + ' กม.';
-
-// ---- PCN data ----
-// ใช้ไฟล์ในโฟลเดอร์ data/ ก่อน ถ้าไม่มี (หรือเปิดจากไฟล์ในเครื่อง) จึงดึงจาก data.gov.sg
-async function loadGeo(local, id) {
-  try {
-    const r = await fetch(local);
-    if (r.ok) return await r.json();
-  } catch (e) { /* ไม่มีไฟล์ local */ }
-  if (!id) throw new Error('no data');
-  return fetchDataset(id);
+/* ================= ภาพประกอบ SVG ================= */
+function art(type){
+ const sky={bay:['#9fd3ec','#e8f5fb'],wheel:['#a9d8f0','#f3f9fd'],garden:['#b4e0cf','#eef8f2'],bridge:['#f6c8a0','#fdf0e3'],park:['#bfe3c0','#f1faf1'],peak:['#f2b98f','#fdeede'],beach:['#9fd8ea','#fff4dc']}[type]||['#cde','#fff'];
+ const w='<rect y="96" width="320" height="44" fill="#4fa6c9"/><path d="M0 108q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="3"/>';
+ const g='<rect y="100" width="320" height="40" fill="#6dbb7a"/>';
+ let s='';
+ if(type==='bay')s=w+'<rect x="70" y="40" width="26" height="62" fill="#e2e8f0"/><rect x="104" y="30" width="26" height="72" fill="#cbd5e1"/><rect x="138" y="40" width="26" height="62" fill="#e2e8f0"/><path d="M62 30h110l-10 10H72z" fill="#0F766E"/><rect x="200" y="62" width="14" height="40" fill="#94a3b8"/><rect x="220" y="52" width="16" height="50" fill="#cbd5e1"/><rect x="244" y="70" width="14" height="32" fill="#94a3b8"/>';
+ if(type==='wheel')s=w+'<circle cx="160" cy="62" r="40" fill="none" stroke="#475569" stroke-width="4"/><path d="M160 22v80M120 62h80M132 34l56 56M188 34l-56 56" stroke="#64748b" stroke-width="2"/><rect x="150" y="100" width="20" height="6" fill="#475569"/>';
+ if(type==='garden')s=g+[70,150,230].map((x,i)=>`<path d="M${x} 104V${56-i*4}" stroke="#7a5a44" stroke-width="7"/><path d="M${x-26} ${50-i*4}q26-24 52 0z" fill="#ec6f8f"/><path d="M${x-20} ${58-i*4}q20-14 40 0" fill="#f6a5b9"/>`).join('');
+ if(type==='bridge')s=w+'<path d="M20 98q70-60 140-4t140-6" stroke="#b45309" stroke-width="7" fill="none"/><path d="M20 98q70-60 140-4t140-6" stroke="#f59e0b" stroke-width="3" fill="none" stroke-dasharray="14 10"/>';
+ if(type==='park')s=g+[60,130,200,262].map((x,i)=>`<rect x="${x}" y="${72+i%2*6}" width="7" height="30" fill="#7a5a44"/><circle cx="${x+3}" cy="${64+i%2*6}" r="24" fill="${i%2?'#3f9b58':'#2f8a4a'}"/>`).join('');
+ if(type==='peak')s='<path d="M0 110L90 50l50 36 60-56 120 80z" fill="#6fae7a"/><path d="M0 120L110 76l60 28 80-38 70 60z" fill="#4c9060"/><rect y="118" width="320" height="22" fill="#3f8050"/><path d="M200 30l10 14 10-14" stroke="#e2e8f0" stroke-width="2" fill="none"/>';
+ if(type==='beach')s=w+'<rect y="112" width="320" height="28" fill="#f3dca0"/><path d="M40 112V78M40 78q-14-4-22 6M40 78q14-6 24 4M40 78q-4-14 6-18" stroke="#2f8a4a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="262" cy="34" r="16" fill="#fcd34d"/>';
+ return `<svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ภาพประกอบ"><defs><linearGradient id="sk${type}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="320" height="140" fill="url(#sk${type})"/>${s}</svg>`;
 }
 
-async function fetchDataset(id) {
-  for (let i = 0; i < 10; i++) {
-    const r = await fetch(`https://api-open.data.gov.sg/v1/public/api/datasets/${id}/poll-download`);
-    const j = await r.json();
-    if (j.code === 0 && j.data && j.data.url) {
-      return (await fetch(j.data.url)).json();
-    }
-    await new Promise(res => setTimeout(res, 1500));
-  }
-  throw new Error('no download url');
+/* ================= แผนที่ ================= */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[103.8545,1.2868],zoom:14,pitch:62,bearing:-20,maxPitch:85,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+let sun='noon';
+function applySun(k){sun=k;map.setLight({anchor:'map',...SUN[k]});document.querySelectorAll('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===k)))}
+function add3D(){
+ if(map.getLayer('b3d'))return;
+ const st=map.getStyle();const src=Object.keys(st.sources).find(i=>st.sources[i].type==='vector');if(!src)return;
+ const sym=st.layers.find(l=>l.type==='symbol');
+ map.addLayer({id:'b3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:14,paint:{
+  'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#ece6d8',60,'#cfc3a6',200,'#a08f70'],
+  'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],
+  'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-vertical-gradient':true,'fill-extrusion-opacity':1}},sym?sym.id:undefined);
 }
 
-function buildLoops(data) {
-  Object.values(loopLayers).forEach(o => map.removeLayer(o.layer));
-  for (const k in loopLayers) delete loopLayers[k];
+/* ================= เส้นทาง ================= */
+const EMPTY={type:'FeatureCollection',features:[]};
+const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c}});
+const R=6371000,rad=Math.PI/180;
+const hav=(a,b)=>{const x=Math.sin((b[1]-a[1])*rad/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin((b[0]-a[0])*rad/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const brg=(a,b)=>{const y=Math.sin((b[0]-a[0])*rad)*Math.cos(b[1]*rad),x=Math.cos(a[1]*rad)*Math.sin(b[1]*rad)-Math.sin(a[1]*rad)*Math.cos(b[1]*rad)*Math.cos((b[0]-a[0])*rad);return Math.atan2(y,x)/rad};
 
-  const groups = {};
-  for (const f of data.features || []) {
-    if (!f.geometry) continue;
-    const name = f.properties.PCN_LOOP || f.properties.PARK || 'ไม่ระบุ';
-    (groups[name] = groups[name] || []).push(f);
-  }
-  Object.keys(groups).sort().forEach((name, i) => {
-    const color = COLORS[i % COLORS.length];
-    const feats = groups[name];
-    const m = feats.reduce((s, f) => s + geomM(f.geometry), 0);
-    const layer = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-      style: { color, weight: 4, opacity: .9 },
-      onEachFeature: (f, l) => l.bindTooltip(name)
-    }).addTo(map);
-    loopLayers[name] = { layer, color, m, on: true };
-  });
-  renderList();
-  const all = Object.values(loopLayers).map(o => o.layer);
-  if (all.length) {
-    const b = L.featureGroup(all).getBounds();
-    if (b.isValid()) map.fitBounds(b, { padding: [20, 20] });
-  }
-  $('#status').textContent = `โหลดแล้ว ${Object.keys(loopLayers).length} วง`;
+const custom={id:'custom',name:'เส้นทางของฉัน',en:'แตะแผนที่เพื่อสร้าง',kind:'run',color:'#7c3aed',pts:[]};
+const all=[...ROUTES,custom];
+let cur=ROUTES[0],path=[],total=0,wpD=[],markers=[],pos=0,playing=false,follow=true,sel=-1,drawing=false,bear=-20,last=0,speed=1,pitchV=62;
+const BASE=70; // เมตร/วินาที ที่ 1×
+
+function build(r){
+ path=[];total=0;wpD=[];
+ const p=r.pts.map(q=>[q.lng,q.lat]);
+ if(p.length){path.push({c:p[0],d:0});wpD.push(0)}
+ for(let i=1;i<p.length;i++){
+  const L=hav(p[i-1],p[i]),n=Math.max(1,Math.ceil(L/20));
+  for(let k=1;k<=n;k++){const f=k/n;const c=[p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f];total+=L/n;path.push({c,d:total})}
+  wpD.push(total);
+ }
+}
+function at(d){
+ if(path.length<2)return{c:path[0]?path[0].c:map.getCenter().toArray(),i:0};
+ d=Math.max(0,Math.min(total,d));let lo=0,hi=path.length-1;
+ while(lo<hi-1){const m=(lo+hi)>>1;path[m].d<=d?lo=m:hi=m}
+ const a=path[lo],b=path[hi],f=b.d===a.d?0:(d-a.d)/(b.d-a.d);
+ return{c:[a.c[0]+(b.c[0]-a.c[0])*f,a.c[1]+(b.c[1]-a.c[1])*f],i:lo};
+}
+const km=m=>(m/1000).toFixed(1)+' กม.';
+const mins=m=>{const t=Math.round(m/1000*(cur.kind==='ride'?3:6));return t>=60?Math.floor(t/60)+' ชม. '+t%60+' น.':t+' น.'};
+
+let meEl,me;
+function setRoute(r,fit=true){
+ cur=r;build(r);pos=0;sel=-1;playing=false;setPlayUI();
+ markers.forEach(m=>m.remove());markers=[];
+ r.pts.forEach((q,i)=>{const e=document.createElement('div');e.className='pin';e.textContent=i+1;e.setAttribute('role','button');e.setAttribute('aria-label',q.n);
+  e.onclick=ev=>{ev.stopPropagation();selectStop(i,true)};markers.push(new maplibregl.Marker({element:e}).setLngLat([q.lng,q.lat]).addTo(map))});
+ const full=map.getSource('route');
+ if(full){full.setData(path.length>1?line(path.map(p=>p.c)):EMPTY);map.getSource('done').setData(EMPTY);
+  ['route-casing','route-line','done-line'].forEach(id=>{if(map.getLayer(id))map.setPaintProperty(id,id==='route-casing'?'line-color':'line-color',id==='route-casing'?'#fff':(id==='done-line'?'#0F766E':r.color))})}
+ if(!me){meEl=document.createElement('div');meEl.className='me';me=new maplibregl.Marker({element:meEl});}
+ if(path.length){me.setLngLat(path[0].c).addTo(map)}else me.remove();
+ renderAll();hideCard();
+ if(fit)fitAll();
+}
+function fitAll(){
+ if(!cur.pts.length)return;const b=new maplibregl.LngLatBounds();cur.pts.forEach(q=>b.extend([q.lng,q.lat]));
+ map.fitBounds(b,{padding:{top:90,bottom:Math.round(innerHeight*.45),left:40,right:40},pitch:pitchV,bearing:-20,duration:reduce?0:1200,maxZoom:16});
 }
 
-function renderList() {
-  const q = $('#q').value.trim().toLowerCase();
-  const ul = $('#loops');
-  ul.innerHTML = '';
-  Object.entries(loopLayers)
-    .filter(([n]) => !q || n.toLowerCase().includes(q))
-    .forEach(([name, o]) => {
-      const li = document.createElement('li');
-      li.className = 'loop';
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = o.on;
-      cb.onclick = e => e.stopPropagation();
-      cb.onchange = () => {
-        o.on = cb.checked;
-        cb.checked ? o.layer.addTo(map) : map.removeLayer(o.layer);
-      };
-      const dot = document.createElement('span');
-      dot.className = 'dot';
-      dot.style.background = o.color;
-      const nm = document.createElement('div');
-      nm.className = 'nm';
-      nm.textContent = name;
-      const km = document.createElement('span');
-      km.className = 'km';
-      km.textContent = fmtKm(o.m);
-      li.append(cb, dot, nm);
-      li.onclick = () => {
-        const b = o.layer.getBounds();
-        if (b.isValid()) map.fitBounds(b, { padding: [30, 30] });
-      };
-      ul.appendChild(li);
-    });
+/* ================= การเล่น ================= */
+function frame(ts){
+ if(!playing){return}
+ const dt=Math.min(.1,(ts-last)/1000);last=ts;
+ pos+=BASE*speed*dt;
+ if(pos>=total){pos=total;playing=false;setPlayUI()}
+ update(true);
+ if(playing)requestAnimationFrame(frame);
 }
+function update(cam){
+ const p=at(pos);me&&path.length&&me.setLngLat(p.c);
+ if(map.getSource('done')&&path.length>1){const pts=path.slice(0,p.i+1).map(x=>x.c);pts.push(p.c);map.getSource('done').setData(line(pts))}
+ document.getElementById('distNow').textContent=km(pos);
+ document.getElementById('seek').value=total?Math.round(pos/total*1000):0;
+ const near=wpD.findIndex(d=>Math.abs(d-pos)<90);
+ if(near>=0&&near!==sel)selectStop(near,false);
+ if(cam&&follow&&path.length>1){
+  const ahead=at(pos+90).c,tb=brg(p.c,ahead);let df=((tb-bear+540)%360)-180;bear+=df*.06;
+  map.jumpTo({center:p.c,bearing:bear,pitch:pitchV,zoom:16.2});
+ }
+}
+function setPlayUI(){const b=document.getElementById('play');b.textContent=playing?'❚❚':'▶';b.setAttribute('aria-label',playing?'หยุดชั่วคราว':'เล่นพรีวิว')}
+document.getElementById('play').onclick=()=>{
+ if(path.length<2)return;
+ if(pos>=total)pos=0;playing=!playing;setPlayUI();
+ if(playing){bear=map.getBearing();last=performance.now();requestAnimationFrame(frame)}
+};
+document.getElementById('seek').oninput=e=>{pos=e.target.value/1000*total;update(true)};
+document.getElementById('speed').onchange=e=>speed=+e.target.value;
+map.on('dragstart',()=>{if(playing&&follow){follow=false;sw('swFollow',false)}});
 
-$('#q').addEventListener('input', renderList);
-
-$('#pcnFile').onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  buildLoops(JSON.parse(await f.text()));
+/* ================= จุดแวะ ================= */
+function selectStop(i,fly){
+ sel=i;const q=cur.pts[i];if(!q)return;
+ document.getElementById('wpNum').textContent='จุดที่ '+(i+1)+' / '+cur.pts.length;
+ document.getElementById('wpTitle').textContent=q.n;
+ document.getElementById('wpDesc').textContent=q.d||'จุดที่คุณเพิ่มเอง';
+ const a=document.getElementById('wpArt');
+ a.innerHTML=q.photo?'':art(q.t||'park');
+ if(q.photo){const im=new Image();im.src=q.photo;im.alt=q.n;a.appendChild(im)}
+ document.getElementById('wp').hidden=false;renderStops();
+ if(fly){pos=wpD[i];update(false);map.flyTo({center:[q.lng,q.lat],zoom:16.2,pitch:pitchV,duration:reduce?0:900})}
+}
+function hideCard(){document.getElementById('wp').hidden=true;sel=-1}
+document.getElementById('wpClose').onclick=()=>{hideCard();renderStops()};
+document.getElementById('photoIn').onchange=e=>{
+ const f=e.target.files[0];if(!f||sel<0)return;cur.pts[sel].photo=URL.createObjectURL(f);selectStop(sel,false);e.target.value='';
 };
 
-// ---- user routes (GPX / GeoJSON) ----
-$('#file').onchange = async e => {
-  const kind = document.querySelector('input[name=kind]:checked').value;
-  for (const file of e.target.files) {
-    const text = await file.text();
-    let layer, m = 0;
-    if (/\.gpx$/i.test(file.name)) {
-      const xml = new DOMParser().parseFromString(text, 'application/xml');
-      const pts = [...xml.querySelectorAll('trkpt, rtept')]
-        .map(p => [+p.getAttribute('lon'), +p.getAttribute('lat')]);
-      const geom = { type: 'LineString', coordinates: pts };
-      m = geomM(geom);
-      layer = L.geoJSON(geom);
-    } else {
-      const g = JSON.parse(text);
-      const feats = g.type === 'FeatureCollection' ? g.features : [g];
-      m = feats.reduce((s, f) => s + geomM(f.geometry || f), 0);
-      layer = L.geoJSON(g);
-    }
-    const style = kind === 'ride'
-      ? { color: '#1a73e8', weight: 5, dashArray: '8 6' }
-      : { color: '#e37400', weight: 5 };
-    layer.setStyle(style).addTo(map);
-    ownRoutes.push({ layer, kind, name: file.name, m });
-    map.fitBounds(layer.getBounds(), { padding: [30, 30] });
-  }
-  e.target.value = '';
-  renderOwn();
+/* ================= แสดงผลรายการ ================= */
+function renderAll(){
+ const rc=document.getElementById('routeCards');rc.innerHTML='';
+ all.forEach(r=>{const b=document.createElement('button');b.className='rcard';b.setAttribute('aria-pressed',String(r===cur));
+  b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${r.name}</b><small>${r.en}</small></span>`;
+  b.onclick=()=>setRoute(r);rc.appendChild(b)});
+ document.getElementById('stDist').textContent=total?km(total):'—';
+ document.getElementById('stRun').textContent=total?Math.round(total/1000*6)+' น.':'—';
+ document.getElementById('stRide').textContent=total?Math.round(total/1000*3)+' น.':'—';
+ document.getElementById('distAll').textContent=total?'ทั้งหมด '+km(total):'ยังไม่มีเส้นทาง';
+ renderStops();
+}
+function renderStops(){
+ const ul=document.getElementById('stopList');ul.innerHTML='';
+ if(!cur.pts.length){ul.innerHTML='<li class="hint">ยังไม่มีจุด ไปที่แท็บ "สร้างเอง" แล้วแตะแผนที่</li>';return}
+ cur.pts.forEach((q,i)=>{const li=document.createElement('li');
+  li.innerHTML=`<button><span class="n ${i===sel?'on':''}">${i+1}</span><span><b>${q.n}</b><small>${km(wpD[i]||0)} จากจุดเริ่ม</small></span></button>`;
+  li.firstChild.onclick=()=>selectStop(i,true);ul.appendChild(li)});
+}
+
+/* ================= แท็บ & ปุ่ม ================= */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+ document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='pane-'+b.dataset.tab);
+});
+const grab=document.getElementById('grab'),panes=document.getElementById('panes'),tabs=document.getElementById('tabs');
+grab.onclick=()=>{const open=grab.getAttribute('aria-expanded')==='true';grab.setAttribute('aria-expanded',String(!open));panes.hidden=tabs.hidden=open};
+function sw(id,v){document.getElementById(id).setAttribute('aria-checked',String(v))}
+document.getElementById('sw3d').onclick=e=>{const v=map.getLayoutProperty('b3d','visibility')!=='none';map.setLayoutProperty('b3d','visibility',v?'none':'visible');sw('sw3d',!v)};
+document.getElementById('swFollow').onclick=()=>{follow=!follow;sw('swFollow',follow)};
+document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>applySun(b.dataset.time));
+document.getElementById('pitch').oninput=e=>{pitchV=+e.target.value;document.getElementById('pitchV').textContent=pitchV+'°';map.setPitch(pitchV)};
+document.getElementById('reset').onclick=fitAll;
+
+/* ================= สร้างเส้นทางเอง ================= */
+const drawBtn=document.getElementById('drawBtn');
+drawBtn.onclick=()=>{
+ if(cur!==custom)setRoute(custom,false);
+ drawing=!drawing;drawBtn.classList.toggle('on',drawing);drawBtn.textContent=drawing?'กำลังวาด · แตะแผนที่':'แตะแผนที่เพื่อเพิ่มจุด';
+ map.getCanvas().style.cursor=drawing?'crosshair':'';
+};
+map.on('click',e=>{
+ if(!drawing)return;
+ custom.pts.push({n:'จุดที่ '+(custom.pts.length+1),lng:e.lngLat.lng,lat:e.lngLat.lat,t:'park',d:''});
+ const was=cur;setRoute(custom,false);
+ document.getElementById('distAll').textContent=total?'ทั้งหมด '+km(total):'เพิ่มอีก 1 จุด';
+});
+document.getElementById('undoBtn').onclick=()=>{custom.pts.pop();setRoute(custom,false)};
+document.getElementById('clearBtn').onclick=()=>{custom.pts=[];setRoute(custom,false)};
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
+ custom.kind=b.dataset.kind;custom.color=custom.kind==='ride'?'#1a73e8':'#7c3aed';
+ document.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ if(cur===custom)setRoute(custom,false);else renderAll();
+});
+document.getElementById('gpxBtn').onclick=()=>{
+ const r=cur.pts.length>1?cur:custom;if(r.pts.length<2){document.getElementById('makeHint').textContent='ต้องมีอย่างน้อย 2 จุดก่อนบันทึก';return}
+ const x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SG Run&amp;Ride" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+r.name+'</name><trkseg>'+
+  r.pts.map(q=>`<trkpt lat="${q.lat}" lon="${q.lng}"/>`).join('')+'</trkseg></trk></gpx>';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'}));a.download='route.gpx';a.click();
 };
 
-function renderOwn() {
-  const ul = $('#own');
-  ul.innerHTML = '';
-  let ride = 0, run = 0;
-  ownRoutes.forEach((r, i) => {
-    if (r.kind === 'ride') ride += r.m; else run += r.m;
-    const li = document.createElement('li');
-    li.className = 'loop';
-    const dot = document.createElement('span');
-    dot.className = 'dot';
-    dot.style.background = r.kind === 'ride' ? '#1a73e8' : '#e37400';
-    const nm = document.createElement('div');
-    nm.className = 'nm';
-    nm.textContent = `${r.kind === 'ride' ? 'ปั่น' : 'วิ่ง'} · ${r.name}`;
-    const km = document.createElement('span');
-    km.className = 'km';
-    km.textContent = fmtKm(r.m);
-    li.append(dot, nm, km);
-    li.onclick = () => map.fitBounds(r.layer.getBounds(), { padding: [30, 30] });
-    ul.appendChild(li);
-  });
-  $('#ownTotal').textContent = ownRoutes.length
-    ? `รวมปั่น ${fmtKm(ride)} · รวมวิ่ง ${fmtKm(run)}`
-    : 'ยังไม่มีเส้นทาง — นำเข้าไฟล์ GPX จากแอปนาฬิกาหรือ Strava ได้เลย';
-}
-
-function clearOwn() {
-  ownRoutes.splice(0).forEach(r => map.removeLayer(r.layer));
-  renderOwn();
-}
-
-// ---- LTA cycling paths ----
-let cycleLayer = null;
-async function loadCycle() {
-  const status = $('#cycleStatus');
-  try {
-    const data = await loadGeo('data/cycling.geojson', CYCLE_ID);
-    cycleLayer = L.geoJSON(data, {
-      style: { color: '#8b7cf6', weight: 2, opacity: .85 },
-      interactive: false
-    });
-    const m = (data.features || []).reduce((s, f) => s + geomM(f.geometry), 0);
-    status.textContent = `${(data.features || []).length.toLocaleString()} เส้น · รวม ${fmtKm(m)}`;
-    $('#cycleToggle').disabled = false;
-    $('#cycleToggle').onchange = e => e.target.checked ? cycleLayer.addTo(map) : map.removeLayer(cycleLayer);
-  } catch (err) {
-    status.textContent = 'โหลดทางจักรยานอัตโนมัติไม่ได้ (ชุดข้อมูลขนาด 4.7 MB)';
-  }
-}
-
-function setAllLoops(on) {
-  Object.values(loopLayers).forEach(o => {
-    o.on = on;
-    on ? o.layer.addTo(map) : map.removeLayer(o.layer);
-  });
-  renderList();
-}
-
-// ---- NParks parks & nature reserves ----
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let parksLayer = null, sportsLayer = null;
-
-async function loadParks() {
-  const st = $('#parksStatus');
-  try {
-    const data = await loadGeo('data/parks.geojson', null);
-    parksLayer = L.geoJSON(data, {
-      style: { color: '#137333', weight: 1, fillColor: '#34a853', fillOpacity: .25 },
-      onEachFeature: (f, l) => l.bindTooltip(esc(f.properties.NAME))
-    });
-    st.textContent = `${data.features.length} พื้นที่`;
-    $('#parksToggle').onchange = e => e.target.checked ? parksLayer.addTo(map) : map.removeLayer(parksLayer);
-  } catch (err) {
-    st.textContent = 'โหลดข้อมูลสวนไม่ได้ (ต้องเปิดผ่านเว็บ ไม่ใช่ไฟล์ในเครื่อง)';
-  }
-}
-
-// ---- ActiveSG sport facilities ----
-async function loadSports() {
-  const st = $('#sportsStatus');
-  try {
-    const data = await loadGeo('data/sport-facilities.geojson', null);
-    sportsLayer = L.geoJSON(data, {
-      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 6, color: '#fff', weight: 2, fillColor: '#d93025', fillOpacity: 1 }),
-      onEachFeature: (f, l) => {
-        const p = f.properties;
-        l.bindTooltip(esc(p.VENUE));
-        l.bindPopup(`<b>${esc(p.VENUE)}</b><br>${esc(p.ADDRESSBLOCKHOUSENUMBER)} ${esc(p.ADDRESSSTREETNAME)}<br>${esc(p.POSTAL_CODE)}<br><a href="${esc(p.DETAILS)}" target="_blank" rel="noopener">ActiveSG ↗</a>`);
-      }
-    }).addTo(map);
-    st.textContent = `${data.features.length} แห่ง`;
-    $('#sportsToggle').onchange = e => e.target.checked ? sportsLayer.addTo(map) : map.removeLayer(sportsLayer);
-  } catch (err) {
-    st.textContent = 'โหลดข้อมูลสถานที่กีฬาไม่ได้ (ต้องเปิดผ่านเว็บ ไม่ใช่ไฟล์ในเครื่อง)';
-  }
-}
-
-// ---- start ----
-(async () => {
-  renderOwn();
-  loadCycle();
-  loadParks();
-  loadSports();
-  try {
-    buildLoops(await loadGeo('data/pcn-loop.geojson', DATASET_ID));
-  } catch (err) {
-    $('#status').textContent = 'โหลดอัตโนมัติไม่ได้ ดาวน์โหลด GeoJSON จาก data.gov.sg แล้วอัปโหลดตรงนี้';
-    $('#pcnBtn').style.display = 'inline-block';
-  }
-})();
+/* ================= เริ่มต้น ================= */
+map.on('load',()=>{
+ applySun('noon');add3D();
+ map.addSource('route',{type:'geojson',data:EMPTY});map.addSource('done',{type:'geojson',data:EMPTY});
+ map.addLayer({id:'route-casing',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':9}});
+ map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':ROUTES[0].color,'line-width':5}});
+ map.addLayer({id:'done-line',type:'line',source:'done',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0F766E','line-width':5}});
+ setRoute(ROUTES[0]);
+});
+map.on('error',e=>console.error(e&&e.error?e.error.message:e));
 </script>
 </body>
 </html>
