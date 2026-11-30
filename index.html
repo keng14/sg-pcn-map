@@ -99,9 +99,9 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:12px;color:var(--ink)}
 .chip i{width:12px;height:12px;border-radius:50%;flex:none}
 .chip[aria-pressed=false]{opacity:.45}
-.lyrBtn{position:absolute;z-index:4;right:10px;top:calc(120px + env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;border:0;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.25);display:grid;place-items:center}
-.lyrBtn svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#lyrPop{position:absolute;z-index:4;right:10px;top:calc(172px + env(safe-area-inset-top));width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 190px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(15,23,42,.28);padding:10px 14px 6px}
+#lyrBtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#lyrBtn[aria-expanded=true]{background:var(--teal);color:#fff}
+#lyrPop{position:fixed;z-index:6;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 140px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(15,23,42,.28);padding:10px 14px 6px}
 #lyrPop h4{margin:2px 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 #lyrPop h4 button{border:0;background:transparent;font-size:20px;width:40px;height:40px}
 .zc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--c);background:#fff;color:var(--ink);font-size:13px;font-weight:600}
@@ -170,6 +170,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 <div id="top">
  <div class="pill" id="brand"><i></i><span>Singapore Run &amp; Ride</span></div>
  <div class="pill" id="modePill" role="group"><button data-mode="2d" aria-pressed="false">2D</button><button data-mode="3d" aria-pressed="true">3D</button></div>
+ <div class="pill"><button id="lyrBtn" data-ia="lyrTitle" aria-expanded="false" aria-controls="lyrPop"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg></button></div>
  <div class="pill" id="langPill" role="group"><button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button></div>
  <div class="pill"><button id="helpBtn" data-ia="help">?</button></div>
 </div>
@@ -245,7 +246,6 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  </div>
 </section>
 
-<button class="lyrBtn" id="lyrBtn" data-ia="lyrTitle" aria-expanded="false" aria-controls="lyrPop"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg></button>
 <div id="lyrPop" hidden role="group" aria-label="Layers">
  <h4><span data-i="lyrTitle"></span><button id="lyrClose" data-ia="close">×</button></h4>
  <div class="row"><span>🎨 <span data-i="zonesL"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="zones"></button></div>
@@ -341,23 +341,25 @@ function setLang(l){lang=l;store.set('lang',l);applyLang()}
 
 /* ================= ข้อมูลเส้นทาง ================= */
 const ROUTES=[
- {id:'marina',name:'Marina Bay',sub:{th:'วิ่งรอบอ่าว · เส้นทางสั้นชมวิว',en:'Bay loop run · short scenic route'},kind:'run',color:'#EA580C',pts:[
-  {n:'Merlion Park',lng:103.8545,lat:1.2868,ty:'bay',d:{th:'จุดเริ่มต้นยอดนิยม ถ่ายรูปกับสิงโตพ่นน้ำและวิวตึกริมอ่าว',en:'A popular start point with the Merlion and bayside skyline views'}},
-  {n:'Esplanade',lng:103.8555,lat:1.2899,ty:'bay',d:{th:'ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น',en:'The durian-shaped arts centre with a shaded waterfront walkway'}},
-  {n:'Singapore Flyer',lng:103.8631,lat:1.2893,ty:'wheel',d:{th:'ชิงช้าสวรรค์ยักษ์ มองเห็นเส้นทางวิ่งทั้งอ่าว',en:'The giant observation wheel overlooking the whole bay route'}},
-  {n:'Gardens by the Bay',lng:103.8636,lat:1.2816,ty:'garden',d:{th:'ซูเปอร์ทรีและสวนกลางเมือง ทางวิ่งเรียบและกว้าง',en:'Supertrees and city gardens with wide, flat paths'}},
-  {n:'Marina Bay Sands',lng:103.8607,lat:1.2834,ty:'bay',d:{th:'โรงแรมสามหอคู่สกายพาร์ค แลนด์มาร์กของอ่าว',en:'The three-tower hotel with its SkyPark, the bay landmark'}},
-  {n:'Helix Bridge',lng:103.8601,lat:1.2876,ty:'bridge',d:{th:'สะพานเกลียวคู่ เดินข้ามกลับสู่จุดเริ่มต้น',en:'The double-helix bridge that leads you back to the start'}}]},
- {id:'ridges',name:'Southern Ridges',sub:{th:'วิ่งเทรลสวนสะพานลอยฟ้า',en:'Trail run through hill parks and canopy bridges'},kind:'run',color:'#0F766E',pts:[
-  {n:'Kent Ridge Park',lng:103.7870,lat:1.2866,ty:'park',d:{th:'สวนเนินเขาเงียบสงบ ทางขึ้นลงชันเล็กน้อย',en:'A quiet hill park with gentle ups and downs'}},
-  {n:'HortPark',lng:103.7999,lat:1.2790,ty:'garden',d:{th:'สวนพืชสวนและจุดเริ่มทางเดินลอยฟ้า',en:'A gardening park and the start of the elevated walkways'}},
-  {n:'Telok Blangah Hill',lng:103.8097,lat:1.2735,ty:'park',d:{th:'ทางลาดชันผ่านป่าร่ม มีหอชมวิว',en:'A steep, shaded forest path with a lookout tower'}},
-  {n:'Henderson Waves',lng:103.8195,lat:1.2745,ty:'bridge',d:{th:'สะพานไม้คลื่นสูงที่สุดของสิงคโปร์ จุดถ่ายรูปห้ามพลาด',en:"Singapore's highest pedestrian bridge, a must-photograph spot"}},
-  {n:'Mount Faber',lng:103.8200,lat:1.2711,ty:'peak',d:{th:'ยอดเขาปลายทาง มองเห็นท่าเรือและเกาะเซ็นโตซ่า',en:'The finishing summit with views of the harbour and Sentosa'}}]},
- {id:'east',name:'East Coast Park',sub:{th:'ปั่นริมทะเลฝั่งตะวันออก',en:'Seaside ride along the east coast'},kind:'ride',color:'#1a73e8',pts:[
-  {n:'Marina Barrage',lng:103.8714,lat:1.2805,ty:'bay',d:{th:'ลานหญ้าอ่างเก็บน้ำกลางเมือง จุดว่าวยอดนิยม',en:'A grassy reservoir roof in the city, popular for kite flying'}},
-  {n:'ECP Fort Road',lng:103.8990,lat:1.2995,ty:'beach',d:{th:'ต้นทางสวนชายหาดยาวหลายกิโลเมตร มีเลนจักรยานแยก',en:'The start of the long beach park with separate cycling lanes'}},
-  {n:'East Coast Lagoon',lng:103.9310,lat:1.3010,ty:'beach',d:{th:'ลากูนและร้านอาหารริมทะเล จุดพักยอดนิยมของนักปั่น',en:'A lagoon and seaside food stalls, a favourite rest stop'}}]}
+ {id:'marina',name:'Marina Bay Loop',sub:{th:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (1 รอบอ่าว)',en:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (one bay loop)'},kind:'run',color:'#EA580C',path:[[103.8545,1.2868],[103.8532,1.2845],[103.8528,1.2815],[103.8545,1.2795],[103.8575,1.28],[103.8598,1.2815],[103.8607,1.2834],[103.8612,1.2855],[103.8601,1.2876],[103.858,1.29],[103.8555,1.2899],[103.8548,1.2882],[103.8545,1.2868]],pts:[
+  {n:"Merlion Park",pi:0,ty:'bay',d:{th:"จุดเริ่มต้นวงรอบอ่าว ถ่ายรูปกับสิงโตพ่นน้ำ แล้ววิ่งเลียบริมน้ำฝั่งใต้",en:"Start of the bay loop. Photo with the Merlion, then run the south waterfront"}},
+  {n:"Marina Bay Sands",pi:6,ty:'bay',d:{th:"โรงแรมสามหอคู่สกายพาร์ค ผ่านทางเดินริมอ่าวและสะพาน Bayfront",en:"The three-tower hotel with SkyPark, reached via the waterfront promenade and Bayfront Bridge"}},
+  {n:"Helix Bridge",pi:8,ty:'bridge',d:{th:"สะพานเกลียวคู่ ข้ามฝั่งไปทางศูนย์ศิลปะ",en:"The double-helix bridge that carries you across toward the arts centre"}},
+  {n:"Esplanade",pi:10,ty:'bay',d:{th:"ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น",en:"The durian-shaped arts centre with a shaded waterfront walkway"}},
+  {n:"Merlion Park (จบ / Finish)",pi:12,ty:'bay',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 รอบอ่าว",en:"Back at the start: one full loop of the bay"}}]},
+ {id:'macritchie',name:'MacRitchie Loop',sub:{th:'วิ่งเทรลรอบอ่างเก็บน้ำ + TreeTop Walk (~10 กม.)',en:'Reservoir trail run with the TreeTop Walk (~10 km)'},kind:'run',color:'#0F766E',path:[[103.8338,1.3417],[103.831,1.343],[103.8275,1.344],[103.8255,1.348],[103.8232,1.3525],[103.8195,1.3545],[103.818,1.3568],[103.8215,1.36],[103.829,1.3595],[103.835,1.3555],[103.8395,1.35],[103.84,1.346],[103.8385,1.343],[103.8338,1.3417]],pts:[
+  {n:"MacRitchie Reservoir Park",pi:0,ty:'park',d:{th:"จุดเริ่มต้นที่ถนน Lornie มีห้องน้ำ ที่จอดรถ และป้ายแผนที่เทรล",en:"Start on Lornie Road with toilets, parking and trail maps"}},
+  {n:"Jelutong Tower",pi:4,ty:'peak',d:{th:"หอชมวิวกลางป่า ขึ้นบันไดไปชมเรือนยอดไม้",en:"A forest lookout tower with a canopy-level view"}},
+  {n:"HSBC TreeTop Walk",pi:6,ty:'bridge',d:{th:"สะพานแขวนลอยฟ้ากลางป่า ยาวราว 250 เมตร (ปิดซ่อมบำรุงบางช่วง ควรเช็กก่อนไป)",en:"The free-standing suspension bridge in the canopy, about 250 m long (check for closures)"}},
+  {n:"Venus Drive",pi:9,ty:'park',d:{th:"ทางวิ่งในป่าฝั่งเหนือ ร่มและเงียบ",en:"A shaded, quiet forest path on the north side"}},
+  {n:"MacRitchie Reservoir Park (จบ / Finish)",pi:13,ty:'park',d:{th:"วนกลับจุดเริ่มต้น ครบหนึ่งวง (เส้นในแอปเป็นแนวคร่าวๆ ระยะเทรลจริงประมาณ 10-11 กม.)",en:"Back at the start: one full loop (the drawn line is approximate; the real trail is roughly 10-11 km)"}}]},
+ {id:'east',name:'East Coast – Changi Loop',sub:{th:'Katong Park → East Coast → รอบสนามบินชางงี → Changi Village → วนกลับ',en:'Katong Park → East Coast → around Changi Airport → Changi Village → back'},kind:'ride',color:'#1a73e8',path:[[103.8905,1.3012],[103.899,1.2995],[103.931,1.301],[103.948,1.3125],[103.97,1.329],[103.993,1.334],[104.0,1.355],[103.999,1.38],[103.9873,1.3893],[103.965,1.378],[103.95,1.38],[103.945,1.35],[103.9238,1.3427],[103.91,1.32],[103.895,1.31],[103.8905,1.3012]],pts:[
+  {n:"Katong Park",pi:0,ty:'park',d:{th:"จุดเริ่มต้น สวนเล็กใกล้สถานี Katong Park (TE) ก่อนออกสู่ทะเล",en:"Start at the small park next to Katong Park MRT before heading to the sea"}},
+  {n:"East Coast Park",pi:2,ty:'beach',d:{th:"ชายหาดยาว เลนจักรยานแยกชัดเจน จุดพักและร้านอาหารริมทะเล",en:"Long beach park with separate cycling lanes plus food and rest stops"}},
+  {n:"Changi Airport (ทางเลียบสนามบิน)",pi:5,ty:'bay',d:{th:"ปั่นผ่าน Changi Coast Road เลียบรันเวย์ มองเครื่องบินขึ้นลง",en:"Ride Changi Coast Road beside the runway and watch planes land and take off"}},
+  {n:"Changi Village",pi:8,ty:'beach',d:{th:"ปลายทาง หมู่บ้านชางงี ร้านอาหารฮอว์คเกอร์และท่าเรือ",en:"The turnaround: Changi Village hawkers and the ferry jetty"}},
+  {n:"Bedok Reservoir",pi:12,ty:'park',d:{th:"ขากลับผ่านสวนและอ่างเก็บน้ำ ก่อนลงใต้สู่ Katong",en:"On the way back via the reservoir park before heading south to Katong"}},
+  {n:"Katong Park (จบ / Finish)",pi:15,ty:'park',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 วง ประมาณ 36 กม. ตามเส้นในแอป",en:"Back at the start: one full loop of about 36 km along the drawn line"}}]}
 ];
 const custom={id:'custom',name:'',sub:{},kind:'run',color:'#7c3aed',pts:[],round:false,done:false};
 const all=[...ROUTES,custom];
@@ -429,14 +431,15 @@ function setLite(v){lite=v;sw('swLite',v);applyB();try{map.setPixelRatio(v?1:Mat
 /* ================= เส้นทาง ================= */
 let cur=ROUTES[0],path=[],total=0,wpD=[],markers=[],pos=0,playing=false,follow=true,sel=-1,drawing=false,bear=-20,last=0,speed=1,me=null;
 const BASE=70;
-const routeCoords=r=>{const p=r.pts.map(q=>[q.lng,q.lat]);return r.round&&p.length>1?p.concat(p.slice(0,-1).reverse()):p};
+const routeCoords=r=>{if(r.path)return r.path;const p=r.pts.map(q=>[q.lng,q.lat]);return r.round&&p.length>1?p.concat(p.slice(0,-1).reverse()):p};
 function build(r){
  path=[];total=0;wpD=[];const p=routeCoords(r);
- if(p.length){path.push({c:p[0],d:0});wpD.push(0)}
+ if(r.path)wpD=r.pts.map(()=>0);
+ if(p.length){path.push({c:p[0],d:0});if(!r.path)wpD.push(0)}
  for(let i=1;i<p.length;i++){
   const L=hav(p[i-1],p[i]),n=Math.max(1,Math.ceil(L/20));
   for(let k=1;k<=n;k++){const f=k/n;total+=L/n;path.push({c:[p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f],d:total})}
-  if(i<r.pts.length)wpD.push(total);
+  if(r.path){r.pts.forEach((q,k)=>{if(q.pi===i)wpD[k]=total})}else if(i<r.pts.length)wpD.push(total);
  }
 }
 function at(d){
@@ -522,12 +525,12 @@ const ZONES=[
   blurb:{th:'อีสต์โคสต์ แทมปิเนส เบด๊อก ชางงี ชายหาดและทางยาวริมทะเล',en:'East Coast, Tampines, Bedok and Changi: beaches and long seaside paths'},
   run:{th:'วิ่งริมทะเลที่ East Coast Park ทางราบและยาว',en:'Run beside the sea at East Coast Park: flat and long'},
   ride:{th:'ปั่นริมชายหาด มีเลนจักรยานแยก และเส้นยาวตามวง Eastern Coastal',en:'Ride the beachfront with separate cycling lanes, or the long Eastern Coastal loop'}},
- {id:'central',color:'#eab308',name:{th:'กลาง',en:'Central'},loop:'Central Urban Loop',routes:[],c:[103.83,1.34],bb:[[103.775,1.29],[103.885,1.388]],
+ {id:'central',color:'#eab308',name:{th:'กลาง',en:'Central'},loop:'Central Urban Loop',routes:['macritchie'],c:[103.83,1.34],bb:[[103.775,1.29],[103.885,1.388]],
   poly:[[103.775,1.29],[103.885,1.29],[103.885,1.355],[103.835,1.355],[103.835,1.388],[103.775,1.388]],
   blurb:{th:'บิชาน โตปาโยะ นอเวนา สวนและทางเดินกลางเมือง',en:'Bishan, Toa Payoh and Novena: parks and paths in the city heart'},
-  run:{th:'วิ่งสวนกลางเมืองและทางริมคลอง',en:'Run through city parks and along canals'},
+  run:{th:'วิ่งเทรลรอบอ่างเก็บน้ำ MacRitchie หรือสวนกลางเมืองและทางริมคลอง',en:'Run the MacRitchie reservoir trail, or city parks and canal paths'},
   ride:{th:'ปั่นเชื่อมสวนในเมืองตามวง Central Urban ระวังคนเดินและทางแยก',en:'Ride between city parks on the Central Urban loop; watch for pedestrians and junctions'}},
- {id:'south',color:'#14b8a6',name:{th:'ใต้ / ใจกลางเมือง',en:'South / City'},loop:'Southern Ridges Loop',routes:['marina','ridges'],c:[103.825,1.272],bb:[[103.77,1.24],[103.885,1.30]],
+ {id:'south',color:'#14b8a6',name:{th:'ใต้ / ใจกลางเมือง',en:'South / City'},loop:'Southern Ridges Loop',routes:['marina'],c:[103.825,1.272],bb:[[103.77,1.24],[103.885,1.30]],
   poly:[[103.775,1.205],[103.885,1.205],[103.885,1.29],[103.775,1.29]],
   blurb:{th:'มารีน่าเบย์ ใจกลางเมือง และเขตสวนเนินทางใต้',en:'Marina Bay, the city centre and the southern ridge parks'},
   run:{th:'วิ่งรอบอ่าว Marina Bay ทางกว้างวิวสวย',en:'Run around Marina Bay on wide paths with great views'},
@@ -619,11 +622,19 @@ function buildMlines(){
  MLINES.forEach(L=>{const c=[];L.st.forEach(n=>{const p=idx[norm(n)];p?c.push(p):miss++});
   if(c.length>1)feats.push({type:'Feature',properties:{code:L.code,color:L.color},geometry:{type:'LineString',coordinates:c}})});
  src.setData({type:'FeatureCollection',features:feats});mlMiss=stations.length?miss:null;updateMl();
+ const cnt={};MLINES.forEach(L=>L.st.forEach(n=>{if(idx[norm(n)])cnt[norm(n)]=(cnt[norm(n)]||0)+1}));
+ const pts=[],term=[];
+ MLINES.forEach(L=>{const ok=L.st.filter(n=>idx[norm(n)]);
+  ok.forEach((n,i)=>{const pr={code:L.code,color:L.color,name:n,x:cnt[norm(n)]>1?1:0};pts.push({type:'Feature',properties:pr,geometry:{type:'Point',coordinates:idx[norm(n)]}});
+   if(i===0||i===ok.length-1)term.push({type:'Feature',properties:{code:L.code,color:L.color,label:L.code+'  '+n},geometry:{type:'Point',coordinates:idx[norm(n)]}})})});
+ const a=map.getSource('mrtstn'),b=map.getSource('mrtterm');
+ if(a)a.setData({type:'FeatureCollection',features:pts});if(b)b.setData({type:'FeatureCollection',features:term});
 }
 function updateMl(){$('stMline').textContent=mlMiss===null?t('mlWait'):mlMiss?t('mlMiss',{a:mlMiss}):t('mlOk')}
+const ML_LAYERS=['mrt-line-casing','mrt-line','mrt-arr-f','mrt-arr-b','mrt-st-dot','mrt-st-lbl','mrt-term'];
 function applyMlFilter(){
  const f=['in',['get','code'],['literal',[...mlActive]]];
- ['mrt-line-casing','mrt-line'].forEach(i=>map.getLayer(i)&&map.setFilter(i,f));
+ ML_LAYERS.forEach(i=>map.getLayer(i)&&map.setFilter(i,f));
 }
 function renderMlegend(){
  const box=$('mlegend');box.innerHTML='';
@@ -632,7 +643,7 @@ function renderMlegend(){
   b.onclick=()=>{mlActive.has(L.code)?mlActive.delete(L.code):mlActive.add(L.code);b.setAttribute('aria-pressed',String(mlActive.has(L.code)));applyMlFilter()};
   box.appendChild(b)});
 }
-function showMline(v){sw('swMline',v);['mrt-line-casing','mrt-line'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));$('mlegend').hidden=!v;mrtSync()}
+function showMline(v){sw('swMline',v);ML_LAYERS.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));if(map.getLayer('mrt-lbl'))map.setPaintProperty('mrt-lbl','text-opacity',v?0:1);$('mlegend').hidden=!v;mrtSync()}
 $('swMline').onclick=()=>showMline($('swMline').getAttribute('aria-checked')!=='true');
 
 /* ================= MRT ================= */
@@ -763,7 +774,8 @@ $('swLabels').onclick=()=>setLayer('labels',!LS.labels);
 $('swZones').onclick=()=>setLayer('zones',!LS.zones);
 $('swB3d').onclick=()=>setLayer('b3d',!LS.b3d);
 document.querySelectorAll('#lyrPop [data-layer]').forEach(b=>b.onclick=()=>setLayer(b.dataset.layer,!LS[b.dataset.layer]));
-function toggleLyr(open){$('lyrPop').hidden=!open;$('lyrBtn').setAttribute('aria-expanded',String(open))}
+function toggleLyr(open){const p=$('lyrPop');p.hidden=!open;$('lyrBtn').setAttribute('aria-expanded',String(open));
+ if(open){const r=$('lyrBtn').getBoundingClientRect(),w=p.offsetWidth||290;p.style.top=(r.bottom+8)+'px';p.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left))+'px';p.style.maxHeight=(innerHeight-r.bottom-24)+'px'}}
 $('lyrBtn').onclick=()=>toggleLyr($('lyrPop').hidden);$('lyrClose').onclick=()=>toggleLyr(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleLyr(false)});
 $('swBus').onclick=()=>{const v=$('swBus').getAttribute('aria-checked')!=='true';sw('swBus',v);map.setLayoutProperty('bus-stop','visibility',v?'visible':'none')};
@@ -835,6 +847,12 @@ map.on('load',()=>{
  {const bb=map.getLayer('b3d')?'b3d':undefined,w=['interpolate',['linear'],['zoom'],9,2,16,5];
   map.addLayer({id:'mrt-line-casing',type:'line',source:'mrtlines',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],9,4,16,9],'line-opacity':.9}},bb);
   map.addLayer({id:'mrt-line',type:'line',source:'mrtlines',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':w}},bb);}
+ map.addSource('mrtstn',{type:'geojson',data:EMPTY});map.addSource('mrtterm',{type:'geojson',data:EMPTY});
+ {const arr=(id,ch,off)=>map.addLayer({id,type:'symbol',source:'mrtlines',minzoom:11,layout:{'symbol-placement':'line','symbol-spacing':70,'text-field':ch,'text-font':['Noto Sans Bold'],'text-size':15,'text-offset':off,'text-keep-upright':false,'text-rotation-alignment':'map','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':['get','color'],'text-halo-color':'#ffffff','text-halo-width':2}});
+  arr('mrt-arr-f','>',[0,-.9]);arr('mrt-arr-b','<',[0,.9]);
+  map.addLayer({id:'mrt-st-dot',type:'circle',source:'mrtstn',minzoom:11,paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,['case',['==',['get','x'],1],4.5,3],16,['case',['==',['get','x'],1],8,5.5]],'circle-color':'#ffffff','circle-stroke-color':['case',['==',['get','x'],1],'#111827',['get','color']],'circle-stroke-width':2.5}});
+  map.addLayer({id:'mrt-st-lbl',type:'symbol',source:'mrtstn',minzoom:11.5,layout:{'text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],11.5,10,16,13],'text-offset':[0,1],'text-anchor':'top','text-optional':true},paint:{'text-color':'#111827','text-halo-color':'#ffffff','text-halo-width':2}});
+  map.addLayer({id:'mrt-term',type:'symbol',source:'mrtterm',minzoom:9.5,layout:{'text-field':['get','label'],'text-font':['Noto Sans Bold'],'text-size':12,'text-offset':[0,-1.3],'text-anchor':'bottom','text-allow-overlap':false},paint:{'text-color':'#ffffff','text-halo-color':['get','color'],'text-halo-width':3.2}});}
  renderMlegend();buildMlines();
  map.addSource('route',{type:'geojson',data:EMPTY});map.addSource('done',{type:'geojson',data:EMPTY});
  map.addLayer({id:'route-casing',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':9}});
