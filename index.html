@@ -104,6 +104,15 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 #lyrPop{position:absolute;z-index:4;right:10px;top:calc(172px + env(safe-area-inset-top));width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 190px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(15,23,42,.28);padding:10px 14px 6px}
 #lyrPop h4{margin:2px 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 #lyrPop h4 button{border:0;background:transparent;font-size:20px;width:40px;height:40px}
+.zc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--c);background:#fff;color:var(--ink);font-size:13px;font-weight:600}
+.zc i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.zc[aria-pressed=true]{background:var(--c);color:#fff}.zc[aria-pressed=true] i{background:#fff}
+.zcard{border:1.5px solid var(--c);border-radius:14px;padding:12px;margin-top:10px;background:#fff;border-left-width:8px}
+.zcard h4{margin:0 0 2px;font-size:15px}.zcard p{margin:4px 0;font-size:13px;color:var(--sub);line-height:1.5}
+.zcard .tip{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:6px 0}
+.zcard .tip b{flex:none;min-width:34px;color:var(--c)}
+.zcard .loop{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+.zcard .btn{min-width:0;min-height:36px;font-size:12px;flex:none;padding:0 10px}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--orange);border:3px solid #fff;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 .me{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 6px rgba(15,118,110,.28)}
 
@@ -187,6 +196,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  </div>
  <div id="panes">
   <div class="pane" id="pane-routes">
+   <div class="sec"><p class="h" data-i="zoneH"></p><div class="btns" id="zoneChips" style="gap:6px"></div><div id="zoneCard"></div></div>
    <div class="sec"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
    <div class="sec"><p class="h" data-i="nearMrt"></p><ul class="near" id="nearList"></ul><p class="hint" id="mrtSrc"></p></div>
    <div class="sec"><p class="h" data-i="summary"></p>
@@ -199,6 +209,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
   <div class="pane" id="pane-layers" hidden>
    <div class="sec"><p class="h" data-i="styleH"></p>
     <div class="seg" style="grid-template-columns:1fr 1fr" id="modeSeg"><button data-mode="2d" aria-pressed="false">2D</button><button data-mode="3d" aria-pressed="true">3D</button></div>
+    <div class="row"><span>🎨 <span data-i="zonesL"></span></span><button id="swZones" class="switch" role="switch" aria-checked="true" data-ia="zonesL"></button></div>
     <div class="row"><span>🏷️ <span data-i="labels"></span></span><button id="swLabels" class="switch" role="switch" aria-checked="true" data-ia="labels"></button></div>
     <div class="row"><span>🏙️ <span data-i="b3d"></span></span><button id="swB3d" class="switch" role="switch" aria-checked="true" data-ia="b3d"></button></div></div>
    <div class="sec"><p class="h" data-i="transitH"></p>
@@ -237,6 +248,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 <button class="lyrBtn" id="lyrBtn" data-ia="lyrTitle" aria-expanded="false" aria-controls="lyrPop"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg></button>
 <div id="lyrPop" hidden role="group" aria-label="Layers">
  <h4><span data-i="lyrTitle"></span><button id="lyrClose" data-ia="close">×</button></h4>
+ <div class="row"><span>🎨 <span data-i="zonesL"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="zones"></button></div>
  <div class="row"><span>🏷️ <span data-i="labels"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="labels"></button></div>
  <div class="row"><span>🏙️ <span data-i="b3d"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="b3d"></button></div>
  <div class="row"><span>🚇 <span data-i="mrtAll"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="mrt"></button></div>
@@ -274,7 +286,7 @@ th:{howTitle:'วิธีใช้ (3 ขั้นตอน)',howSub:'ใช้
  mrtFile:'ข้อมูลสถานีจาก LTA ระยะเป็นเส้นตรง',mrtTiles:'ตอนนี้ใช้สถานีจากแผนที่ ซึ่งอาจไม่ครบ ใส่ไฟล์ data/mrt-exits.geojson เพื่อให้ครบและแม่นขึ้น',
  mrtWait:'กำลังหาสถานี…',mrtNone:'ไม่พบสถานีภายใน 800 ม. จากเส้นทาง',atKm:'ที่ {a} จากจุดเริ่ม',walk:'เดิน ~{a} นาที',
  stopsTitle:'จุดแวะตามเส้นทาง',noStops:'ยังไม่มีจุด ไปแท็บ "สร้างเอง" แล้วแตะแผนที่',fromStart:'{a} จากจุดเริ่ม',
- styleH:'รูปแบบแผนที่',transitH:'ระบบขนส่ง',mrt:'สถานี MRT/LRT',mapErr:'โหลดแผนที่ไม่ได้ ตรวจว่าออนไลน์อยู่และเบราว์เซอร์รองรับ WebGL แล้วรีเฟรช',lyrTitle:'เปิด/ปิดชั้นแผนที่',labels:'ชื่อสถานที่และป้าย',b3d:'อาคาร 3 มิติ',mrtAll:'MRT (สถานี + เส้นสาย)',cycleShort:'ทางจักรยาน LTA',mline:'เส้นสาย MRT (สีตามสาย)',mlOk:'ครบทุกสถานี',mlMiss:'ไม่พบ {a} สถานีในข้อมูล (ใส่ไฟล์ data/mrt-exits.geojson)',mlWait:'รอข้อมูลสถานี…',bus:'ป้ายรถเมล์',busNote:'แสดงเมื่อซูมใกล้',
+ styleH:'รูปแบบแผนที่',transitH:'ระบบขนส่ง',mrt:'สถานี MRT/LRT',zoneH:'เลือกโซนที่อยากไป',zoneAll:'ทั้งเกาะ',zonesL:'โซนแยกสี',zRun:'วิ่ง',zRide:'ปั่น',zLoop:'วง PCN แนะนำ',zFit:'ดูทั้งวง',zPre:'เส้นทางตัวอย่างในโซนนี้',zNone:'ยังไม่มีเส้นทางตัวอย่างในโซนนี้ ลองวง PCN ด้านบน หรือสร้างเองในแท็บ "สร้างเอง"',zTip:'คำแนะนำทั่วไป ควรเช็กสภาพทางจริงก่อนไป',zNoFile:'ใส่ไฟล์ data/pcn-loop.geojson เพื่อดูระยะ',mapErr:'โหลดแผนที่ไม่ได้ ตรวจว่าออนไลน์อยู่และเบราว์เซอร์รองรับ WebGL แล้วรีเฟรช',lyrTitle:'เปิด/ปิดชั้นแผนที่',labels:'ชื่อสถานที่และป้าย',b3d:'อาคาร 3 มิติ',mrtAll:'MRT (สถานี + เส้นสาย)',cycleShort:'ทางจักรยาน LTA',mline:'เส้นสาย MRT (สีตามสาย)',mlOk:'ครบทุกสถานี',mlMiss:'ไม่พบ {a} สถานีในข้อมูล (ใส่ไฟล์ data/mrt-exits.geojson)',mlWait:'รอข้อมูลสถานี…',bus:'ป้ายรถเมล์',busNote:'แสดงเมื่อซูมใกล้',
  dataH:'สวนและทางวิ่ง/ปั่น',pcn:'Park Connector (PCN)',cycle:'ทางจักรยาน LTA',parks:'สวนและเขตอนุรักษ์ NParks',sport:'สถานที่กีฬา ActiveSG',
  loading:'กำลังโหลด…',missing:'ไม่พบไฟล์ {a}',loaded:'{a} รายการ',
  camH:'กล้อง',follow:'กล้องตามเส้นทางตอนเล่น',lite:'โหมดประหยัด (เบา)',tilt:'เอียงมุมมอง',fit:'ดูทั้งเส้นทาง',
@@ -299,7 +311,7 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
  mrtFile:'Station data from LTA. Distances are straight-line.',mrtTiles:'Using stations from the map, which may be incomplete. Add data/mrt-exits.geojson for full, accurate data.',
  mrtWait:'Finding stations…',mrtNone:'No station within 800 m of the route',atKm:'At {a} from start',walk:'~{a} min walk',
  stopsTitle:'Stops along the route',noStops:'No stops yet. Open "Create" and tap the map',fromStart:'{a} from start',
- styleH:'Map style',transitH:'Public transport',mrt:'MRT/LRT stations',mapErr:'Could not load the map. Check you are online and that WebGL is supported, then refresh.',lyrTitle:'Map layers on/off',labels:'Place names and labels',b3d:'3D buildings',mrtAll:'MRT (stations + lines)',cycleShort:'LTA bike routes',mline:'MRT lines (colour-coded)',mlOk:'All stations found',mlMiss:'{a} stations not found (add data/mrt-exits.geojson)',mlWait:'Waiting for station data…',bus:'Bus stops',busNote:'Shown when zoomed in',
+ styleH:'Map style',transitH:'Public transport',mrt:'MRT/LRT stations',zoneH:'Choose a zone',zoneAll:'Whole island',zonesL:'Colour zones',zRun:'Run',zRide:'Ride',zLoop:'Recommended PCN loop',zFit:'Show loop',zPre:'Sample routes in this zone',zNone:'No sample route in this zone yet. Try the PCN loop above, or draw your own in the "Create" tab.',zTip:'General tips. Check real path conditions before you go.',zNoFile:'Add data/pcn-loop.geojson to see the distance',mapErr:'Could not load the map. Check you are online and that WebGL is supported, then refresh.',lyrTitle:'Map layers on/off',labels:'Place names and labels',b3d:'3D buildings',mrtAll:'MRT (stations + lines)',cycleShort:'LTA bike routes',mline:'MRT lines (colour-coded)',mlOk:'All stations found',mlMiss:'{a} stations not found (add data/mrt-exits.geojson)',mlWait:'Waiting for station data…',bus:'Bus stops',busNote:'Shown when zoomed in',
  dataH:'Parks and running/cycling paths',pcn:'Park Connector (PCN)',cycle:'LTA cycling paths',parks:'NParks parks and reserves',sport:'ActiveSG sport facilities',
  loading:'Loading…',missing:'File {a} not found',loaded:'{a} items',
  camH:'Camera',follow:'Camera follows route when playing',lite:'Lite mode (faster)',tilt:'Tilt',fit:'Fit whole route',
@@ -323,7 +335,7 @@ function applyLang(){
  document.querySelectorAll('#langPill [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  document.getElementById('map').setAttribute('aria-label','Singapore map');
  setPlayUI&&setPlayUI();
- if(typeof cur!=='undefined'){ROUTES_I18N();renderAll();renderNear();updateDraw();updateStatus();renderMlegend();updateMl();if(sel>=0)selectStop(sel,false)}
+ if(typeof cur!=='undefined'){ROUTES_I18N();renderAll();renderNear();updateDraw();updateStatus();renderMlegend();updateMl();renderZoneChips();renderZoneCard();refreshZoneNames();if(sel>=0)selectStop(sel,false)}
 }
 function setLang(l){lang=l;store.set('lang',l);applyLang()}
 
@@ -486,6 +498,106 @@ function hideCard(){$('wp').hidden=true;sel=-1}
 $('wpClose').onclick=()=>{hideCard();renderStops()};
 $('photoIn').onchange=e=>{const f=e.target.files[0];if(!f||sel<0)return;cur.pts[sel].photo=URL.createObjectURL(f);selectStop(sel,false);e.target.value=''};
 
+/* ================= โซน (แยกสี) ================= */
+// ขอบเขตโซนเป็นการแบ่งหยาบ ๆ เพื่อดูภาพรวม ไม่ใช่เขตปกครองทางการ (ส่วนที่เป็นทะเลถูกชั้นน้ำของแผนที่ทับอยู่)
+const ZT=1.463;
+const ZONES=[
+ {id:'west',color:'#3b82f6',name:{th:'ตะวันตก',en:'West'},loop:'Western Adventure Loop',routes:[],c:[103.70,1.35],bb:[[103.61,1.25],[103.775,1.46]],
+  poly:[[103.605,1.205],[103.775,1.205],[103.775,ZT],[103.605,ZT]],
+  blurb:{th:'จูรง ชวนชูกัง บูกิตบาตก สวนทะเลสาบและสวนในย่านที่พัก',en:'Jurong, Choa Chu Kang and Bukit Batok: lake gardens and neighbourhood parks'},
+  run:{th:'วิ่งรอบสวนทะเลสาบจูรงและทางสวนในย่านที่พัก ระยะสบาย ๆ',en:'Run around Jurong Lake Gardens and neighbourhood park paths at an easy distance'},
+  ride:{th:'ปั่นตามทาง PCN วง Western Adventure ที่เชื่อมสวนหลายแห่ง',en:'Ride the Western Adventure PCN loop that links many parks'}},
+ {id:'north',color:'#8b5cf6',name:{th:'เหนือ',en:'North'},loop:'Northern Explorer Loop',routes:[],c:[103.815,1.425],bb:[[103.775,1.388],[103.855,1.465]],
+  poly:[[103.775,1.388],[103.855,1.388],[103.855,ZT],[103.775,ZT]],
+  blurb:{th:'วูดแลนด์ส ยิชุน เซมบาวัง ทางริมน้ำและพื้นที่ธรรมชาติ',en:'Woodlands, Yishun and Sembawang: waterfront and nature areas'},
+  run:{th:'วิ่งตามทางริมน้ำและสวนในเมืองใหม่ เส้นเงียบ คนน้อย',en:'Run along waterfront and town parks: quiet routes with fewer crowds'},
+  ride:{th:'ปั่นตามวง Northern Explorer เส้นยาว เหมาะกับนักปั่นระยะไกล',en:'Ride the Northern Explorer loop, a long route suited to distance riders'}},
+ {id:'ne',color:'#f97316',name:{th:'ตะวันออกเฉียงเหนือ',en:'North-East'},loop:'North Eastern Riverine Loop',routes:[],c:[103.895,1.405],bb:[[103.835,1.355],[103.97,1.45]],
+  poly:[[103.835,1.355],[103.885,1.355],[103.885,1.375],[104.12,1.375],[104.12,ZT],[103.855,ZT],[103.855,1.388],[103.835,1.388]],
+  blurb:{th:'พังโกล เซ็งกัง ฮูกัง อังโมเกียว ทางน้ำและอ่างเก็บน้ำ',en:'Punggol, Sengkang, Hougang and Ang Mo Kio: waterways and reservoirs'},
+  run:{th:'วิ่งริมทางน้ำพังโกลและเซ็งกัง ทางราบ มีที่ร่ม',en:'Run beside the Punggol and Sengkang waterways: flat and partly shaded'},
+  ride:{th:'ปั่นตามวง North Eastern Riverine เส้นริมแม่น้ำ',en:'Ride the North Eastern Riverine loop along rivers and canals'}},
+ {id:'east',color:'#ef4444',name:{th:'ตะวันออก',en:'East'},loop:'Eastern Coastal Loop',routes:['east'],c:[103.95,1.33],bb:[[103.885,1.28],[104.03,1.375]],
+  poly:[[103.885,1.205],[104.12,1.205],[104.12,1.375],[103.885,1.375]],
+  blurb:{th:'อีสต์โคสต์ แทมปิเนส เบด๊อก ชางงี ชายหาดและทางยาวริมทะเล',en:'East Coast, Tampines, Bedok and Changi: beaches and long seaside paths'},
+  run:{th:'วิ่งริมทะเลที่ East Coast Park ทางราบและยาว',en:'Run beside the sea at East Coast Park: flat and long'},
+  ride:{th:'ปั่นริมชายหาด มีเลนจักรยานแยก และเส้นยาวตามวง Eastern Coastal',en:'Ride the beachfront with separate cycling lanes, or the long Eastern Coastal loop'}},
+ {id:'central',color:'#eab308',name:{th:'กลาง',en:'Central'},loop:'Central Urban Loop',routes:[],c:[103.83,1.34],bb:[[103.775,1.29],[103.885,1.388]],
+  poly:[[103.775,1.29],[103.885,1.29],[103.885,1.355],[103.835,1.355],[103.835,1.388],[103.775,1.388]],
+  blurb:{th:'บิชาน โตปาโยะ นอเวนา สวนและทางเดินกลางเมือง',en:'Bishan, Toa Payoh and Novena: parks and paths in the city heart'},
+  run:{th:'วิ่งสวนกลางเมืองและทางริมคลอง',en:'Run through city parks and along canals'},
+  ride:{th:'ปั่นเชื่อมสวนในเมืองตามวง Central Urban ระวังคนเดินและทางแยก',en:'Ride between city parks on the Central Urban loop; watch for pedestrians and junctions'}},
+ {id:'south',color:'#14b8a6',name:{th:'ใต้ / ใจกลางเมือง',en:'South / City'},loop:'Southern Ridges Loop',routes:['marina','ridges'],c:[103.825,1.272],bb:[[103.77,1.24],[103.885,1.30]],
+  poly:[[103.775,1.205],[103.885,1.205],[103.885,1.29],[103.775,1.29]],
+  blurb:{th:'มารีน่าเบย์ ใจกลางเมือง และเขตสวนเนินทางใต้',en:'Marina Bay, the city centre and the southern ridge parks'},
+  run:{th:'วิ่งรอบอ่าว Marina Bay ทางกว้างวิวสวย',en:'Run around Marina Bay on wide paths with great views'},
+  ride:{th:'ปั่นไปเทรลสะพานลอยฟ้า Southern Ridges (มีทางชัน)',en:'Ride toward the Southern Ridges canopy trail (some steep sections)'}}
+];
+let selZone=null,pcnBefore=null,pcnColorExpr=null;const pcnInfo={};
+const zById=id=>ZONES.find(z=>z.id===id);
+function addZones(){
+ const st=map.getStyle(),wat=st.layers.find(l=>l['source-layer']==='water'&&l.type==='fill'),bf=wat?wat.id:(map.getLayer('b3d')?'b3d':undefined);
+ map.addSource('zones',{type:'geojson',data:{type:'FeatureCollection',features:ZONES.map(z=>({type:'Feature',properties:{id:z.id,color:z.color,name:z.name[lang]},geometry:{type:'Polygon',coordinates:[z.poly.concat([z.poly[0]])]}}))}});
+ map.addSource('zonelbl',{type:'geojson',data:{type:'FeatureCollection',features:ZONES.map(z=>({type:'Feature',properties:{id:z.id,name:z.name[lang]},geometry:{type:'Point',coordinates:z.c}}))}});
+ map.addLayer({id:'zone-fill',type:'fill',source:'zones',paint:{'fill-color':['get','color'],'fill-opacity':.2}},bf);
+ map.addLayer({id:'zone-line',type:'line',source:'zones',paint:{'line-color':['get','color'],'line-width':2,'line-opacity':.7}},bf);
+ map.addLayer({id:'zone-lbl',type:'symbol',source:'zonelbl',layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':14,'text-allow-overlap':false},paint:{'text-color':'#1f2937','text-halo-color':'#ffffff','text-halo-width':2}});
+}
+function refreshZoneNames(){const a=map.getSource('zones'),b=map.getSource('zonelbl');
+ if(a&&a.setData&&map.getLayer('zone-fill')){a.setData({type:'FeatureCollection',features:ZONES.map(z=>({type:'Feature',properties:{id:z.id,color:z.color,name:z.name[lang]},geometry:{type:'Polygon',coordinates:[z.poly.concat([z.poly[0]])]}}))});
+  b.setData({type:'FeatureCollection',features:ZONES.map(z=>({type:'Feature',properties:{id:z.id,name:z.name[lang]},geometry:{type:'Point',coordinates:z.c}}))})}}
+function paintZones(){
+ if(!map.getLayer('zone-fill'))return;
+ map.setPaintProperty('zone-fill','fill-opacity',['case',['==',['get','id'],selZone||''],.42,selZone?.07:.2]);
+ map.setPaintProperty('zone-line','line-width',['case',['==',['get','id'],selZone||''],4,2]);
+}
+function focusPcn(z){
+ if(!map.getLayer('pcn-line')){return}
+ if(z){map.setFilter('pcn-line',['==',['get','PCN_LOOP'],z.loop]);map.setPaintProperty('pcn-line','line-color',z.color);map.setPaintProperty('pcn-line','line-width',['interpolate',['linear'],['zoom'],10,3,16,7])}
+ else{map.setFilter('pcn-line',null);map.setPaintProperty('pcn-line','line-color',pcnColorExpr||'#188038');map.setPaintProperty('pcn-line','line-width',['interpolate',['linear'],['zoom'],10,1.5,16,4.5])}
+}
+function setZone(id){
+ selZone=id;const z=id?zById(id):null;
+ if(z){if(pcnBefore===null)pcnBefore=LS.pcn;setLayer('pcn',true)}
+ else if(pcnBefore!==null){setLayer('pcn',pcnBefore);pcnBefore=null}
+ focusPcn(z);paintZones();hideCard();
+ if(z){const small=innerWidth<760;map.fitBounds(z.bb,{padding:{top:90,bottom:small?Math.round(innerHeight*.45):60,left:small?30:440,right:50},pitch:pitchV,bearing:mode==='2d'?0:-10,duration:reduce?0:1100,maxZoom:14})}
+ else map.fitBounds([[103.6,1.2],[104.05,1.47]],{padding:{top:90,bottom:innerWidth<760?Math.round(innerHeight*.45):60,left:innerWidth<760?20:440,right:30},pitch:pitchV,bearing:0,duration:reduce?0:1100});
+ renderZoneChips();renderZoneCard();renderAll();
+}
+function renderZoneChips(){
+ const box=$('zoneChips');box.innerHTML='';
+ const all0=document.createElement('button');all0.className='zc';all0.style.setProperty('--c','#475569');all0.setAttribute('aria-pressed',String(!selZone));
+ all0.innerHTML='<i></i>'+t('zoneAll');all0.onclick=()=>setZone(null);box.appendChild(all0);
+ ZONES.forEach(z=>{const b=document.createElement('button');b.className='zc';b.style.setProperty('--c',z.color);b.setAttribute('aria-pressed',String(selZone===z.id));
+  b.innerHTML='<i></i>'+esc(z.name[lang]);b.onclick=()=>setZone(selZone===z.id?null:z.id);box.appendChild(b)});
+}
+function renderZoneCard(){
+ const box=$('zoneCard');box.innerHTML='';if(!selZone)return;
+ const z=zById(selZone),inf=pcnInfo[z.loop],card=document.createElement('div');card.className='zcard';card.style.setProperty('--c',z.color);
+ const pre=z.routes.map(id=>ROUTES.find(r=>r.id===id)).filter(Boolean);
+ card.innerHTML=`<h4>${esc(z.name[lang])}</h4><p>${esc(z.blurb[lang])}</p>
+  <div class="tip"><b>🏃 ${t('zRun')}</b><span>${esc(z.run[lang])}</span></div>
+  <div class="tip"><b>🚲 ${t('zRide')}</b><span>${esc(z.ride[lang])}</span></div>
+  <div class="loop"><span>${t('zLoop')}:<br><b>${esc(z.loop)}</b><br><small>${inf?km(inf.len):t('zNoFile')}</small></span>${inf?`<button class="btn" id="zFit">${t('zFit')}</button>`:''}</div>
+  <p class="h" style="margin:8px 0 6px">${t('zPre')}</p><div id="zPre" class="btns" style="gap:6px"></div>
+  <p class="hint">${t('zTip')}</p>`;
+ box.appendChild(card);
+ const pb=card.querySelector('#zPre');
+ if(!pre.length)pb.innerHTML=`<span class="hint" style="margin:0">${t('zNone')}</span>`;
+ pre.forEach(r=>{const b=document.createElement('button');b.className='btn';b.style.minWidth='0';b.innerHTML=(r.kind==='ride'?'🚲 ':'🏃 ')+esc(r.name);b.onclick=()=>setRoute(r);pb.appendChild(b)});
+ const f=card.querySelector('#zFit');if(f)f.onclick=()=>{map.fitBounds(inf.bb,{padding:{top:90,bottom:innerWidth<760?Math.round(innerHeight*.45):60,left:innerWidth<760?30:440,right:50},pitch:pitchV,duration:reduce?0:1000})};
+}
+const lineLen=c=>{let m=0;for(let i=1;i<c.length;i++)m+=hav(c[i-1],c[i]);return m};
+const geomLen=g=>!g?0:g.type==='LineString'?lineLen(g.coordinates):g.type==='MultiLineString'?g.coordinates.reduce((a,c)=>a+lineLen(c),0):0;
+function computePcnInfo(g){
+ g.features.forEach(f=>{const n=f.properties&&f.properties.PCN_LOOP;if(!n)return;const o=pcnInfo[n]||(pcnInfo[n]={len:0,bb:[[1e9,1e9],[-1e9,-1e9]]});
+  o.len+=geomLen(f.geometry);
+  const cs=f.geometry.type==='LineString'?[f.geometry.coordinates]:(f.geometry.coordinates||[]);
+  cs.forEach(l=>l.forEach(p=>{o.bb[0][0]=Math.min(o.bb[0][0],p[0]);o.bb[0][1]=Math.min(o.bb[0][1],p[1]);o.bb[1][0]=Math.max(o.bb[1][0],p[0]);o.bb[1][1]=Math.max(o.bb[1][1],p[1])}))});
+ renderZoneCard();
+}
+
 /* ================= เส้นสาย MRT (สีตามสาย) ================= */
 // ลำดับสถานีเรียงเอง พิกัดมาจากข้อมูลสถานี (ไฟล์ LTA) จึงเป็นเส้นเชื่อมสถานีโดยประมาณ ไม่ใช่รางจริง
 const MLINES=[
@@ -565,7 +677,7 @@ function renderNear(){
 /* ================= แสดงผลรายการ ================= */
 function renderAll(){
  const rc=$('routeCards');rc.innerHTML='';
- all.forEach(r=>{const b=document.createElement('button');b.className='rcard';b.setAttribute('aria-pressed',String(r===cur));
+ all.filter(r=>!selZone||r===custom||zById(selZone).routes.includes(r.id)).forEach(r=>{const b=document.createElement('button');b.className='rcard';b.setAttribute('aria-pressed',String(r===cur));
   b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${esc(r.name)}</b><small>${esc(r.sub[lang]||'')}</small></span>`;
   b.onclick=()=>setRoute(r);rc.appendChild(b)});
  $('stDist').textContent=total?km(total):'—';
@@ -615,7 +727,7 @@ async function loadLayer(k){
   if(k==='pcn'){
    const names=[...new Set(g.features.map(f=>f.properties.PCN_LOOP).filter(Boolean))].sort(),ex=['match',['get','PCN_LOOP']];
    names.forEach((n,i)=>ex.push(n,PAL[i%PAL.length]));ex.push('#188038');
-   map.setPaintProperty('pcn-line','line-color',names.length?ex:'#188038');
+   pcnColorExpr=names.length?ex:'#188038';map.setPaintProperty('pcn-line','line-color',selZone?zById(selZone).color:pcnColorExpr);computePcnInfo(g);
    $('pcnLegend').innerHTML=names.map((n,i)=>`<span><i style="background:${PAL[i%PAL.length]}"></i>${esc(n)}</span>`).join('');
   }
   map.getSource(k).setData(g);stateTxt[k]={n:g.features.length};
@@ -637,16 +749,18 @@ function showStations(v){sw('swMrt',v);['mrt-dot','mrt-lbl'].forEach(i=>map.getL
 function mrtSync(){LS.mrt=$('swMrt').getAttribute('aria-checked')==='true'||$('swMline').getAttribute('aria-checked')==='true';syncSw('mrt')}
 $('swMrt').onclick=()=>showStations($('swMrt').getAttribute('aria-checked')!=='true');
 /* ===== ศูนย์รวมการเปิด/ปิดชั้น (ใช้ร่วมกันทั้งแท็บและปุ่มลอยบนแผนที่) ===== */
-const LS={labels:true,b3d:true,mrt:true,pcn:false,cycle:false,parks:false,sport:false};
+const LS={zones:true,labels:true,b3d:true,mrt:true,pcn:false,cycle:false,parks:false,sport:false};
 function syncSw(k){document.querySelectorAll('[data-layer="'+k+'"]').forEach(e=>e.setAttribute('aria-checked',String(LS[k])))}
 function setLayer(k,v){
  LS[k]=v;syncSw(k);
  if(k==='labels'){baseSym.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));sw('swLabels',v)}
  else if(k==='b3d'){applyB();sw('swB3d',v)}
+ else if(k==='zones'){['zone-fill','zone-line','zone-lbl'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));sw('swZones',v)}
  else if(k==='mrt'){showStations(v);showMline(v);LS.mrt=v;syncSw('mrt')}
  else if(LAYERS[k]){sw(LAYERS[k].sw,v);if(v)loadLayer(k);LAYERS[k].ids.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'))}
 }
 $('swLabels').onclick=()=>setLayer('labels',!LS.labels);
+$('swZones').onclick=()=>setLayer('zones',!LS.zones);
 $('swB3d').onclick=()=>setLayer('b3d',!LS.b3d);
 document.querySelectorAll('#lyrPop [data-layer]').forEach(b=>b.onclick=()=>setLayer(b.dataset.layer,!LS[b.dataset.layer]));
 function toggleLyr(open){$('lyrPop').hidden=!open;$('lyrBtn').setAttribute('aria-expanded',String(open))}
@@ -712,6 +826,7 @@ $('helpBtn').onclick=()=>showIntro(2);
 map.on('load',()=>{
  try{map.setLight({anchor:'map',position:[1.15,210,35],color:'#ffffff',intensity:.38})}catch(e){console.error(e)}
  add3D();
+ try{addZones()}catch(e){console.error(e)}
  map.addSource('mrt',{type:'geojson',data:EMPTY});
  map.addLayer({id:'mrt-dot',type:'circle',source:'mrt',minzoom:11,paint:{'circle-radius':6,'circle-color':'#7c3aed','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
  map.addLayer({id:'mrt-lbl',type:'symbol',source:'mrt',minzoom:12.5,layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true},paint:{'text-color':'#5b21b6','text-halo-color':'#fff','text-halo-width':1.6}});
