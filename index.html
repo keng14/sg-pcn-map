@@ -283,7 +283,8 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
    <div class="sec"><p class="h" data-i="drawH"></p>
     <input id="rtName" class="txt" maxlength="40" data-ip="nameRt" autocomplete="off" aria-label="Route name">
     <div class="btns"><button class="btn" id="drawBtn"></button><button class="btn" id="undoBtn" data-i="undo"></button></div>
-    <div class="btns" style="margin-top:8px"><button class="btn pri" id="finBtn" data-i="finish"></button><button class="btn" id="impBtn">📥 <span data-i="impGpx"></span></button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn pri" id="finBtn" data-i="finish"></button><button class="btn pri" id="addBtn">➕ <span data-i="addRt"></span></button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn" id="impBtn">📥 <span data-i="impGpx"></span></button><button class="btn" id="delBtn" hidden>🗑 <span data-i="delRt"></span></button></div>
     <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml,.xml" hidden>
     <p class="hint" id="makeHint"></p></div>
    <div class="sec" id="finCard" hidden><div class="fc"><p class="h" style="margin:0" data-i="finH"></p>
@@ -296,7 +297,6 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
     <div class="seg" style="grid-template-columns:1fr 1fr" id="kindSeg"><button data-kind="run" aria-pressed="true" data-i="run"></button><button data-kind="ride" aria-pressed="false" data-i="ride"></button></div></div>
    <div class="sec"><p class="h" data-i="saveH"></p>
     <div class="btns"><button class="btn pri" id="gpxBtn" data-i="gpx"></button><button class="btn" id="shareBtn">🔗 <span data-i="shareL"></span></button><button class="btn" id="clearBtn" data-i="clear"></button></div>
-    <div class="btns" style="margin-top:8px"><button class="btn pri" id="addBtn">➕ <span data-i="addRt"></span></button><button class="btn" id="delBtn" hidden>🗑 <span data-i="delRt"></span></button></div>
     <p class="hint" id="mineHint"></p>
     <p class="hint" data-i="photoHint"></p></div>
   </div>
@@ -945,7 +945,7 @@ $('swLite').onclick=()=>setLite(!lite);
 $('swMrt').onclick=()=>setLayer('mrt',!LS.mrt);
 $('swMline').onclick=()=>setLayer('mline',!LS.mline);
 /* ===== ศูนย์รวมการเปิด/ปิดชั้น (ใช้ร่วมกันทั้งแท็บและปุ่มลอยบนแผนที่) ===== */
-const LS={rtrun:false,rtride:false,hawker:false,svc:false,zones:true,labels:true,b3d:true,mrt:true,mline:true,pcn:false,cycle:false,parks:false,sport:false};
+const LS={rtrun:true,rtride:true,hawker:false,svc:false,zones:true,labels:true,b3d:true,mrt:true,mline:true,pcn:false,cycle:false,parks:false,sport:false};
 function syncSw(k){document.querySelectorAll('[data-layer="'+k+'"]').forEach(e=>e.setAttribute('aria-checked',String(LS[k])))}
 function setLayer(k,v){
  LS[k]=v;syncSw(k);
