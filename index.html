@@ -272,7 +272,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
     <div class="row"><span>🍜 <span data-i="hawker"></span><small id="stHawker"></small></span><button id="swHawker" class="switch" role="switch" aria-checked="false" data-ia="hawker"></button></div>
     <div class="row"><span>🏟️ <span data-i="sport"></span><small id="stSport"></small></span><button id="swSport" class="switch" role="switch" aria-checked="false" data-ia="sport"></button></div></div>
    <div class="sec"><p class="h" data-i="camH"></p>
-    <div class="row"><span data-i="follow"></span><button id="swFollow" class="switch" role="switch" aria-checked="true" data-ia="follow"></button></div>
+    <div class="row"><span data-i="follow"></span><button id="swFollow" class="switch" role="switch" aria-checked="false" data-ia="follow"></button></div>
     <div class="row"><span data-i="lite"></span><button id="swLite" class="switch" role="switch" aria-checked="false" data-ia="lite"></button></div>
     <label class="lbl" for="pitch"><span data-i="tilt"></span><output id="pitchV">62°</output></label>
     <input id="pitch" type="range" min="0" max="85" value="62">
@@ -513,7 +513,7 @@ function setMode(m){
 function setLite(v){lite=v;sw('swLite',v);applyB();try{map.setPixelRatio(v?1:Math.min(devicePixelRatio,2))}catch(e){}}
 
 /* ================= เส้นทาง ================= */
-let cur=ROUTES[0],path=[],total=0,wpD=[],markers=[],pos=0,playing=false,follow=true,sel=-1,drawing=false,pickMode=false,bear=-20,last=0,speed=1,me=null;
+let cur=ROUTES[0],path=[],total=0,wpD=[],markers=[],pos=0,playing=false,follow=false,sel=-1,drawing=false,pickMode=false,bear=-20,last=0,speed=1,me=null;
 const BASE=70;
 const routeCoords=r=>{if(r.path)return r.path;const p=r.pts.map(q=>[q.lng,q.lat]);if(p.length<2)return p;
  if(r.round)return p.concat(p.slice(0,-1).reverse());
@@ -945,7 +945,7 @@ $('swLite').onclick=()=>setLite(!lite);
 $('swMrt').onclick=()=>setLayer('mrt',!LS.mrt);
 $('swMline').onclick=()=>setLayer('mline',!LS.mline);
 /* ===== ศูนย์รวมการเปิด/ปิดชั้น (ใช้ร่วมกันทั้งแท็บและปุ่มลอยบนแผนที่) ===== */
-const LS={rtrun:true,rtride:true,hawker:false,svc:false,zones:true,labels:true,b3d:true,mrt:true,mline:true,pcn:false,cycle:false,parks:false,sport:false};
+const LS={rtrun:true,rtride:true,hawker:false,svc:false,zones:false,labels:false,b3d:true,mrt:false,mline:false,pcn:false,cycle:false,parks:false,sport:false};
 function syncSw(k){document.querySelectorAll('[data-layer="'+k+'"]').forEach(e=>e.setAttribute('aria-checked',String(LS[k])))}
 function setLayer(k,v){
  LS[k]=v;syncSw(k);
