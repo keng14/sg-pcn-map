@@ -116,6 +116,13 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 .wx .warn{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:13px;line-height:1.45}
 .wx .best{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--teal-l);font-size:13px;line-height:1.5}
 .lvl{display:inline-block;padding:0 6px;border-radius:6px;color:#fff;font-size:11px;margin-left:4px}
+.acc{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:transparent;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:10px}
+.acc .h2{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.04em;text-transform:uppercase;flex:none}
+.acc .accSum{flex:1;min-width:0;text-align:right;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc .chev{flex:none;width:10px;height:10px;border-right:2.5px solid var(--sub);border-bottom:2.5px solid var(--sub);transform:rotate(45deg);transition:transform .2s;margin:0 4px 3px 2px}
+.acc[aria-expanded=true] .chev{transform:rotate(-135deg);margin-top:5px}
+.sec.accd{border-bottom:1px solid var(--line);margin-bottom:6px;padding-bottom:2px}.sec.accd:last-child{border-bottom:0}
+.accBody{padding:2px 0 10px}.accBody[hidden]{display:none}
 .sum{border:1.5px solid var(--teal);background:var(--teal-l);border-radius:14px;padding:12px;margin-bottom:10px}
 .sum h4{margin:0;font-size:15px}.sum .big{font-size:30px;font-weight:800;line-height:1.1;margin:4px 0}.sum .big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:6px}
 .sum .row2{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink)}.sum .row2 span{white-space:nowrap}
@@ -212,7 +219,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
    <div id="progInfo"><span id="distNow">0.0</span><span id="distAll">—</span></div></div>
   <select id="speed" data-ia="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
  </div>
- <div id="viewRow"><div class="seg" style="grid-template-columns:repeat(4,1fr)" id="viewSeg" role="group" data-ia="viewH"><button data-view="over" aria-pressed="true">🗺 <span data-i="vOver"></span></button><button data-view="chase" aria-pressed="false">🏃 <span data-i="vChase"></span></button><button data-view="eye" aria-pressed="false">👁 <span data-i="vEye"></span></button><button id="svBtn">↗ <span data-i="vSv"></span></button></div></div>
+ <div id="viewRow"><div class="seg" style="grid-template-columns:repeat(3,1fr)" id="viewSeg" role="group" data-ia="viewH"><button data-view="over" aria-pressed="true">🗺 <span data-i="vOver"></span></button><button data-view="chase" aria-pressed="false">🏃 <span data-i="vChase"></span></button><button id="svBtn">↗ <span data-i="vSv"></span></button></div></div>
  <div id="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="routes"><svg viewBox="0 0 24 24"><path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17c6 0 4-8 10-8"/></svg><span data-i="tRoutes"></span></button>
   <button role="tab" aria-selected="false" data-tab="stops"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i="tStops"></span></button>
@@ -222,10 +229,10 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  <div id="panes">
   <div class="pane" id="pane-routes">
    <div class="gpsInfo" id="gpsInfo" hidden aria-live="polite"></div>
-   <div class="sum" id="rtSum" hidden></div>
-   <div class="wx" id="wxCard"></div>
+   <div class="sec" data-open="1"><p class="h" data-i="curRt"></p><div class="sum" id="rtSum" hidden></div></div>
+   <div class="sec"><p class="h" data-i="wxH"></p><div class="wx" id="wxCard"></div></div>
    <div class="sec"><p class="h" data-i="zoneH"></p><div class="btns" id="zoneChips" style="gap:6px"></div><div id="zoneCard"></div></div>
-   <div class="sec"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
+   <div class="sec" data-open="1"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
    <div class="sec"><p class="h" data-i="nearMrt"></p><ul class="near" id="nearList"></ul><p class="hint" id="mrtSrc"></p></div>
    <div class="sec"><p class="h" data-i="summary"></p>
     <div class="stats"><div class="stat"><b id="stDist">—</b><small data-i="dist"></small></div><div class="stat"><b id="stRun">—</b><small data-i="run"></small></div><div class="stat"><b id="stRide">—</b><small data-i="ride"></small></div></div>
@@ -328,7 +335,7 @@ th:{howTitle:'วิธีใช้ (3 ขั้นตอน)',howSub:'ใช้
  hintIdle:'กด "เริ่มวาด" แล้วแตะแผนที่ตามลำดับที่จะวิ่งหรือปั่น เสร็จแล้วกด "จบเส้นทาง"',hintNeed2:'ต้องมีอย่างน้อย 2 จุด (ตอนนี้ {a} จุด)',hintDrawing:'เพิ่มแล้ว {a} จุด · แตะต่อได้เลย หรือกด "จบเส้นทาง"',
  hintDone:'เส้นทางเสร็จแล้ว กดเล่นเพื่อพรีวิว หรือดาวน์โหลด GPX',
  kindH:'ประเภทกิจกรรม',saveH:'บันทึก',gpx:'ดาวน์โหลด GPX',clear:'ล้างเส้นทาง',photoHint:'กดจุดในแท็บ "จุดแวะ" เพื่อใส่รูปของคุณเองได้',
- finQ:'เส้นทางนี้เป็นแบบไหน?',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',loopOpt:'วงรอบ (Loop) · วนกลับจุดเริ่มต้น',finH:'สรุปเส้นทางที่สร้าง',gpsL:'ตำแหน่งของฉัน',gpsOn:'คุณอยู่บนเส้นทาง',gpsDone:'ผ่านไป {a}',gpsLeft:'เหลือ {a}',gpsOff:'ห่างจากเส้นทาง {a}',gpsToStart:'นำทางไปจุดเริ่มต้น ↗',gpsAcc:'ความแม่นยำ ±{a} ม.',gpsDeny:'ไม่ได้รับสิทธิ์ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในเบราว์เซอร์แล้วลองใหม่',gpsNo:'อุปกรณ์นี้หาตำแหน่งไม่ได้',gpsWait:'กำลังหาตำแหน่ง…',gpsFinish:'ถึงจุดหมายแล้ว 🎉',wxH:'อากาศตอนนี้',wxNow:'อุณหภูมิ',wxFeel:'รู้สึกเหมือน',wxHum:'ความชื้น',wxSky:'ท้องฟ้า (2 ชม.)',wxPsi:'ค่าฝุ่น PSI 24 ชม.',wxUv:'UV สูงสุดวันนี้',wxSun:'พระอาทิตย์ขึ้น/ตก',wxRain:'โอกาสฝน (ชม.นี้)',wxLoad:'กำลังโหลดข้อมูลอากาศ…',wxErr:'โหลดข้อมูลอากาศไม่ได้ (ต้องออนไลน์)',wxSrc:'NEA · Open-Meteo',wxBest:'ช่วงเวลาที่เหมาะ: {a}',wxNoBest:'วันนี้ร้อนทั้งวัน เลือกเช้ามืดและพกน้ำ',wxDur:'ใช้เวลาประมาณ {a} นาที ควรเริ่มก่อน {b} เพื่อจบก่อนแดดแรง',wThunder:'มีฝนฟ้าคะนอง เลี่ยงที่โล่ง ริมทะเล และทางในป่าสูง',wHeat:'อากาศร้อนมาก (รู้สึก {a}°) ลดความเร็ว ดื่มน้ำบ่อย และพักในร่ม',wPsi:'ค่าฝุ่นไม่ดีต่อสุขภาพ (PSI {a}) ควรลดการออกกำลังกายกลางแจ้ง',wUv:'UV สูงมากช่วงกลางวัน ใส่หมวกและครีมกันแดด',psiG:'ดี',psiM:'ปานกลาง',psiU:'ไม่ดีต่อสุขภาพ',psiV:'แย่มาก',psiH:'อันตราย',tomorrow:'พรุ่งนี้',vOver:'ภาพรวม',vChase:'ตามหลัง',vEye:'มุมสายตา',vSv:'Street View',viewH:'มุมกล้อง',sumStops:'{a} จุดแวะ',sumKindRun:'วิ่ง',sumKindRide:'ปั่น',sumLoop:'วงรอบ',sDist:'ระยะทาง',sTime:'เวลาโดยประมาณ',sAsc:'ความสูงสะสมขึ้น',sDesc:'ลง',styleRt:'สีและขอบของเส้นทาง',bWhite:'ขอบขาว',bDark:'ขอบเข้ม',bNone:'ไม่มีขอบ',fWait:'กำลังประมาณความสูง…',fNA:'ประมาณความสูงไม่ได้ (ต้องออนไลน์)',fEst:'ประมาณจากข้อมูลความสูงของแผนที่ อาจคลาดเคลื่อนราว ±10 ม.',
+ finQ:'เส้นทางนี้เป็นแบบไหน?',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',loopOpt:'วงรอบ (Loop) · วนกลับจุดเริ่มต้น',finH:'สรุปเส้นทางที่สร้าง',curRt:'เส้นทางที่เลือก',gpsL:'ตำแหน่งของฉัน',gpsOn:'คุณอยู่บนเส้นทาง',gpsDone:'ผ่านไป {a}',gpsLeft:'เหลือ {a}',gpsOff:'ห่างจากเส้นทาง {a}',gpsToStart:'นำทางไปจุดเริ่มต้น ↗',gpsAcc:'ความแม่นยำ ±{a} ม.',gpsDeny:'ไม่ได้รับสิทธิ์ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในเบราว์เซอร์แล้วลองใหม่',gpsNo:'อุปกรณ์นี้หาตำแหน่งไม่ได้',gpsWait:'กำลังหาตำแหน่ง…',gpsFinish:'ถึงจุดหมายแล้ว 🎉',wxH:'อากาศตอนนี้',wxNow:'อุณหภูมิ',wxFeel:'รู้สึกเหมือน',wxHum:'ความชื้น',wxSky:'ท้องฟ้า (2 ชม.)',wxPsi:'ค่าฝุ่น PSI 24 ชม.',wxUv:'UV สูงสุดวันนี้',wxSun:'พระอาทิตย์ขึ้น/ตก',wxRain:'โอกาสฝน (ชม.นี้)',wxLoad:'กำลังโหลดข้อมูลอากาศ…',wxErr:'โหลดข้อมูลอากาศไม่ได้ (ต้องออนไลน์)',wxSrc:'NEA · Open-Meteo',wxBest:'ช่วงเวลาที่เหมาะ: {a}',wxNoBest:'วันนี้ร้อนทั้งวัน เลือกเช้ามืดและพกน้ำ',wxDur:'ใช้เวลาประมาณ {a} นาที ควรเริ่มก่อน {b} เพื่อจบก่อนแดดแรง',wThunder:'มีฝนฟ้าคะนอง เลี่ยงที่โล่ง ริมทะเล และทางในป่าสูง',wHeat:'อากาศร้อนมาก (รู้สึก {a}°) ลดความเร็ว ดื่มน้ำบ่อย และพักในร่ม',wPsi:'ค่าฝุ่นไม่ดีต่อสุขภาพ (PSI {a}) ควรลดการออกกำลังกายกลางแจ้ง',wUv:'UV สูงมากช่วงกลางวัน ใส่หมวกและครีมกันแดด',psiG:'ดี',psiM:'ปานกลาง',psiU:'ไม่ดีต่อสุขภาพ',psiV:'แย่มาก',psiH:'อันตราย',tomorrow:'พรุ่งนี้',vOver:'ภาพรวม',vChase:'ตามหลัง',vEye:'มุมสายตา',vSv:'Street View',viewH:'มุมกล้อง',sumStops:'{a} จุดแวะ',sumKindRun:'วิ่ง',sumKindRide:'ปั่น',sumLoop:'วงรอบ',sDist:'ระยะทาง',sTime:'เวลาโดยประมาณ',sAsc:'ความสูงสะสมขึ้น',sDesc:'ลง',styleRt:'สีและขอบของเส้นทาง',bWhite:'ขอบขาว',bDark:'ขอบเข้ม',bNone:'ไม่มีขอบ',fWait:'กำลังประมาณความสูง…',fNA:'ประมาณความสูงไม่ได้ (ต้องออนไลน์)',fEst:'ประมาณจากข้อมูลความสูงของแผนที่ อาจคลาดเคลื่อนราว ±10 ม.',
  doneToast:'บันทึกเส้นทางแล้ว · {a}',
  stopOf:'จุดที่ {a} / {b}',addPhoto:'เพิ่มรูปของฉัน',myPoint:'จุดที่คุณเพิ่มเอง',stopN:'จุดที่ {a}',
  nearest:'MRT ใกล้สุด: <b>{a}</b> ราว {b} ม. (เดิน ~{c} นาที)',go:'ดูสายรถเมล์/MRT ไปจุดนี้ ↗',
@@ -353,7 +360,7 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
  hintIdle:'Press "Start drawing", then tap the map in the order you will run or ride. Press "Finish route" when done.',hintNeed2:'Need at least 2 points (now {a})',hintDrawing:'{a} points added · keep tapping, or press "Finish route"',
  hintDone:'Route saved. Press Play to preview, or download the GPX.',
  kindH:'Activity',saveH:'Save',gpx:'Download GPX',clear:'Clear route',photoHint:'Tap a stop in the "Stops" tab to add your own photo.',
- finQ:'What kind of route is this?',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',loopOpt:'Loop · circle back to the start',finH:'Route summary',gpsL:'My location',gpsOn:'You are on the route',gpsDone:'{a} done',gpsLeft:'{a} to go',gpsOff:'{a} from the route',gpsToStart:'Directions to the start ↗',gpsAcc:'Accuracy ±{a} m',gpsDeny:'Location permission denied. Allow location in your browser and try again.',gpsNo:'This device cannot find your location',gpsWait:'Finding your location…',gpsFinish:'You have arrived 🎉',wxH:'Weather now',wxNow:'Temperature',wxFeel:'Feels like',wxHum:'Humidity',wxSky:'Sky (next 2 h)',wxPsi:'24-h PSI (haze)',wxUv:'Max UV today',wxSun:'Sunrise / sunset',wxRain:'Rain chance (this hour)',wxLoad:'Loading weather…',wxErr:'Could not load weather (needs internet)',wxSrc:'NEA · Open-Meteo',wxBest:'Best time: {a}',wxNoBest:'Hot all day. Go at dawn and carry water.',wxDur:'Takes about {a} min. Start before {b} to finish before the sun gets strong.',wThunder:'Thundery showers expected. Avoid open fields, the seafront and exposed trails.',wHeat:'Very hot (feels like {a}°). Slow down, drink often and rest in the shade.',wPsi:'Unhealthy haze (PSI {a}). Reduce outdoor exercise.',wUv:'Very high UV around midday. Wear a cap and sunscreen.',psiG:'Good',psiM:'Moderate',psiU:'Unhealthy',psiV:'Very unhealthy',psiH:'Hazardous',tomorrow:'tomorrow',vOver:'Overview',vChase:'Chase',vEye:'Eye-level',vSv:'Street View',viewH:'Camera view',sumStops:'{a} stops',sumKindRun:'Run',sumKindRide:'Ride',sumLoop:'Loop',sDist:'Distance',sTime:'Estimated time',sAsc:'Ascent',sDesc:'Descent',styleRt:'Route colour and border',bWhite:'White border',bDark:'Dark border',bNone:'No border',fWait:'Estimating elevation…',fNA:'Elevation unavailable (needs internet)',fEst:'Estimated from map elevation data; may be off by about ±10 m.',
+ finQ:'What kind of route is this?',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',loopOpt:'Loop · circle back to the start',finH:'Route summary',curRt:'Selected route',gpsL:'My location',gpsOn:'You are on the route',gpsDone:'{a} done',gpsLeft:'{a} to go',gpsOff:'{a} from the route',gpsToStart:'Directions to the start ↗',gpsAcc:'Accuracy ±{a} m',gpsDeny:'Location permission denied. Allow location in your browser and try again.',gpsNo:'This device cannot find your location',gpsWait:'Finding your location…',gpsFinish:'You have arrived 🎉',wxH:'Weather now',wxNow:'Temperature',wxFeel:'Feels like',wxHum:'Humidity',wxSky:'Sky (next 2 h)',wxPsi:'24-h PSI (haze)',wxUv:'Max UV today',wxSun:'Sunrise / sunset',wxRain:'Rain chance (this hour)',wxLoad:'Loading weather…',wxErr:'Could not load weather (needs internet)',wxSrc:'NEA · Open-Meteo',wxBest:'Best time: {a}',wxNoBest:'Hot all day. Go at dawn and carry water.',wxDur:'Takes about {a} min. Start before {b} to finish before the sun gets strong.',wThunder:'Thundery showers expected. Avoid open fields, the seafront and exposed trails.',wHeat:'Very hot (feels like {a}°). Slow down, drink often and rest in the shade.',wPsi:'Unhealthy haze (PSI {a}). Reduce outdoor exercise.',wUv:'Very high UV around midday. Wear a cap and sunscreen.',psiG:'Good',psiM:'Moderate',psiU:'Unhealthy',psiV:'Very unhealthy',psiH:'Hazardous',tomorrow:'tomorrow',vOver:'Overview',vChase:'Chase',vEye:'Eye-level',vSv:'Street View',viewH:'Camera view',sumStops:'{a} stops',sumKindRun:'Run',sumKindRide:'Ride',sumLoop:'Loop',sDist:'Distance',sTime:'Estimated time',sAsc:'Ascent',sDesc:'Descent',styleRt:'Route colour and border',bWhite:'White border',bDark:'Dark border',bNone:'No border',fWait:'Estimating elevation…',fNA:'Elevation unavailable (needs internet)',fEst:'Estimated from map elevation data; may be off by about ±10 m.',
  doneToast:'Route saved · {a}',
  stopOf:'Stop {a} / {b}',addPhoto:'Add my photo',myPoint:'A point you added',stopN:'Stop {a}',
  nearest:'Nearest MRT: <b>{a}</b>, about {b} m ({c} min walk)',go:'See bus/MRT options to here ↗',
@@ -362,6 +369,21 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
 let lang='th',mode='3d';
 const t=(k,v)=>{let s=(T[lang]&&T[lang][k])||k;if(v)Object.keys(v).forEach(x=>s=s.replace('{'+x+'}',v[x]));return s};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ===== หัวข้อย่อยที่พับ/ขยายได้ ===== */
+const ACC_DEF={zoneH:0,pickRoute:1,nearMrt:0,summary:0,wxH:0,curRt:1,styleH:1,transitH:1,dataH:0,camH:0,drawH:1,kindH:1,saveH:1};
+let accSt={};try{accSt=JSON.parse(localStorage.getItem('acc')||'{}')}catch(e){}
+function makeAcc(sec){
+ const h=sec.querySelector(':scope>.h');if(!h||!h.dataset.i)return;const key=h.dataset.i;
+ const open=accSt[key]!==undefined?!!accSt[key]:(ACC_DEF[key]!==undefined?!!ACC_DEF[key]:true);
+ const btn=document.createElement('button');btn.type='button';btn.className='acc';btn.setAttribute('aria-expanded',String(open));
+ btn.innerHTML='<span class="h2" data-i="'+key+'"></span><span class="accSum" id="accSum_'+key+'"></span><i class="chev"></i>';
+ const body=document.createElement('div');body.className='accBody';body.hidden=!open;
+ while(h.nextSibling)body.appendChild(h.nextSibling);
+ h.replaceWith(btn);sec.appendChild(body);sec.classList.add('accd');
+ btn.onclick=()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(o));body.hidden=!o;accSt[key]=o?1:0;try{localStorage.setItem('acc',JSON.stringify(accSt))}catch(e){}};
+}
+document.querySelectorAll('#sheet .pane .sec').forEach(makeAcc);
+const setAccSum=(k,v)=>{const e=document.getElementById('accSum_'+k);if(e)e.textContent=v||''};
 function applyLang(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -518,8 +540,7 @@ function update(cam){
  const near=wpD.findIndex(d=>Math.abs(d-pos)<90);if(near>=0&&near!==sel)selectStop(near,false);
  if(cam&&follow&&path.length>1){const tb=brg(p.c,at(pos+90).c);let df=((tb-bear+540)%360)-180;bear+=df*.06;
   const V=mode==='2d'?null:viewMode;
-  if(V==='eye'){const t2=brg(p.c,at(pos+40).c);let d2=((t2-bear+540)%360)-180;bear+=d2*.1;map.jumpTo({center:p.c,bearing:bear,pitch:82,zoom:18.6})}
-  else if(V==='chase')map.jumpTo({center:p.c,bearing:bear,pitch:72,zoom:17.4})
+  if(V==='chase')map.jumpTo({center:p.c,bearing:bear,pitch:72,zoom:17.4})
   else map.jumpTo({center:p.c,bearing:mode==='2d'?0:bear,pitch:pitchV,zoom:mode==='2d'?15.5:16.2})}
 }
 function setPlayUI(){const b=$('play');b.textContent=playing?'❚❚':'▶';b.setAttribute('aria-label',t(playing?'pause':'play'))}
@@ -860,8 +881,8 @@ async function calcElev(){
 }
 function rlen(r){const c=routeCoords(r);let m=0;for(let i=1;i<c.length;i++)m+=hav(c[i-1],c[i]);return m}
 function renderSum(){
- const b=$('rtSum');if(cur===custom&&!(custom.done&&path.length>1)){b.hidden=true;return}
- if(path.length<2){b.hidden=true;return}b.hidden=false;
+ const b=$('rtSum');if(cur===custom&&!(custom.done&&path.length>1)){b.hidden=true;setAccSum('curRt','');return}
+ if(path.length<2){b.hidden=true;setAccSum('curRt','');return}b.hidden=false;setAccSum('curRt',km(total));
  const e=elevMap[keyOf(cur)],mins=Math.round(total/1000*(cur.kind==='ride'?3:6));
  const asc=e&&e.a!==undefined?`<span>⬆ ~${Math.round(e.a)} m</span><span>⬇ ~${Math.round(e.d)} m</span>`:e==='wait'?`<span>⬆ …</span>`:'';
  const loop=cur.path?hav(cur.path[0],cur.path[cur.path.length-1])<100:(cur.loop||cur.round);
@@ -871,7 +892,7 @@ let viewMode='over';
 function setView(v){
  viewMode=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
  if(v!=='over'&&mode==='2d')setMode('3d');
- follow=true;sw('swFollow',true);if(me)me.getElement().style.display=v==='eye'?'none':'';
+ follow=true;sw('swFollow',true);if(me)me.getElement().style.display='';
  if(path.length>1){bear=brg(at(pos).c,at(pos+90).c);update(true)}
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -935,8 +956,8 @@ function bestTime(){
  const today=nowS.slice(0,10);return groups.slice(0,2).map(g=>(g[0].slice(0,10)!==today?t('tomorrow')+' ':'')+hhmm(g[0])+'–'+String(+g[g.length-1].slice(11,13)+1).padStart(2,'0')+':00').join(', ');
 }
 function renderWx(){
- const b=$('wxCard');if(!wx||wx.load){b.innerHTML=`<h4>${t('wxH')}</h4><p class="hint" style="margin:0">${t('wxLoad')}</p>`;return}
- if(wx.err){b.innerHTML=`<h4>${t('wxH')}</h4><p class="hint" style="margin:0">${t('wxErr')}</p>`;return}
+ const b=$('wxCard');if(!wx||wx.load){b.innerHTML=`<p class="hint" style="margin:0">${t('wxLoad')}</p>`;return}
+ if(wx.err){setAccSum('wxH','—');b.innerHTML=`<p class="hint" style="margin:0">${t('wxErr')}</p>`;return}
  const cell=(l,v)=>`<div>${l}<b>${v}</b></div>`,d=wx.daily,h=wx.hourly;let rain='—';
  if(h&&h.time){const nowS=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Singapore'}).replace(' ','T').slice(0,13);const i=h.time.findIndex(x=>x.slice(0,13)===nowS);if(i>=0)rain=h.precipitation_probability[i]+'%'}
  const pl=wx.psi!==undefined?psiLvl(wx.psi):null;
@@ -949,7 +970,8 @@ function renderWx(){
  const bt=bestTime();let best=bt?t('wxBest',{a:bt}):t('wxNoBest');
  const mins=total?Math.round(total/1000*(cur.kind==='ride'?3:6)):0;
  if(mins>=60&&d){const sr=new Date(d.sunrise[0]+':00+08:00'),lim=new Date(sr.getTime()+3*36e5-mins*6e4);best+='<br>'+t('wxDur',{a:mins,b:String(lim.getHours()).padStart(2,'0')+':'+String(lim.getMinutes()).padStart(2,'0')})}
- b.innerHTML=`<h4>${t('wxH')}<small>${t('wxSrc')}</small></h4><div class="g">${g}</div>${warn.map(w=>`<div class="warn">⚠️ ${w}</div>`).join('')}<div class="best">🕒 ${best}</div>`;
+ setAccSum('wxH',(wx.temp!==undefined?Math.round(wx.temp)+'°':'')+(wx.psi!==undefined?' · PSI '+wx.psi:'')+(warn.length?' ⚠️':''));
+ b.innerHTML=`<div class="g">${g}</div>${warn.map(w=>`<div class="warn">⚠️ ${w}</div>`).join('')}<div class="best">🕒 ${best}</div><p class="hint" style="margin:6px 0 0">${t('wxSrc')}</p>`;
 }
 setInterval(()=>{if(!document.hidden)loadWx(true)},6e5);
 function renderFin(){
