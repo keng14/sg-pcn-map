@@ -149,7 +149,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 .zcard .tip b{flex:none;min-width:34px;color:var(--c)}
 .zcard .loop{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 .zcard .btn{min-width:0;min-height:36px;font-size:12px;flex:none;padding:0 10px}
-.pin.vtx{width:12px;height:12px;border-width:2px;font-size:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}.pin.pk{outline:3px solid rgba(124,58,237,.35)}.txt{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;margin:0 0 8px;border:1.5px solid #d1d5db;border-radius:12px;font:600 14px Inter,'Noto Sans Thai',sans-serif;background:#fff;color:inherit}.txt:focus{outline:2px solid #7c3aed;border-color:#7c3aed}
+.rcard .rx{margin-left:6px;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:10px;font-size:16px;cursor:pointer}.rcard .rx:hover,.rcard .rx:focus-visible{background:rgba(220,38,38,.12);outline:none}.pin.vtx{width:12px;height:12px;border-width:2px;font-size:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}.pin.pk{outline:3px solid rgba(124,58,237,.35)}.txt{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;margin:0 0 8px;border:1.5px solid #d1d5db;border-radius:12px;font:600 14px Inter,'Noto Sans Thai',sans-serif;background:#fff;color:inherit}.txt:focus{outline:2px solid #7c3aed;border-color:#7c3aed}
 .pin.ic{width:34px;height:34px;border-width:2.5px;overflow:visible;position:relative}.pin .pe{font-size:17px;line-height:1}.pin.ic b{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#111827;color:#fff;font:700 10px Inter,sans-serif;display:grid;place-items:center;border:1.5px solid #fff}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--orange);border:3px solid #fff;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 .me{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 0 6px rgba(15,118,110,.25),0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;font-size:20px;line-height:1;pointer-events:none}
@@ -793,8 +793,8 @@ function renderNear(){
 function renderAll(){
  const rc=$('routeCards');rc.innerHTML='';
  all.filter(r=>!selZone||r===custom||r.mine||zById(selZone).routes.includes(r.id)).forEach(r=>{const b=document.createElement('button');b.className='rcard';b.setAttribute('aria-pressed',String(r===cur));
-  b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${esc(r.name)}</b><small>${esc(r.sub[lang]||'')}</small></span>${r===custom&&!r.done?'':'<em>'+km(rlen(r))+'</em>'}`;
-  b.onclick=()=>setRoute(r);rc.appendChild(b)});
+  b.innerHTML=`<span class="ic" style="background:${r.color}">${r.kind==='ride'?'🚲':'🏃'}</span><span><b>${esc(r.name)}</b><small>${esc(r.sub[lang]||'')}</small></span>${r===custom&&!r.done?'':'<em>'+km(rlen(r))+'</em>'}${r.mine?'<span class="rx" role="button" tabindex="0" aria-label="'+esc(t('delRt'))+'">🗑</span>':''}`;
+  b.onclick=()=>setRoute(r);const x=b.querySelector('.rx');if(x){const go=ev=>{ev.stopPropagation();ev.preventDefault();delMine(r)};x.onclick=go;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' ')go(ev)}}rc.appendChild(b)});
  $('stDist').textContent=total?km(total):'—';
  $('stRun').textContent=total?Math.round(total/1000*6)+' '+t('min'):'—';
  $('stRide').textContent=total?Math.round(total/1000*3)+' '+t('min'):'—';
@@ -1221,10 +1221,12 @@ $('addBtn').onclick=()=>{
  if(custom.done){const r=commitCustom();if(r)toast(t('savedToast',{a:r.name}))}
  resetCustom();setTab('make');drawing=true;setRoute(custom,false);updateDraw();
 };
-$('delBtn').onclick=async()=>{
- if(!cur.mine)return;const v=await ask(t('delQ'),t('delP'),[{label:t('delNo'),val:0},{label:t('delOk'),val:1,p:true}]);if(!v)return;
- const r=cur;const i=MINE.indexOf(r);if(i>=0)MINE.splice(i,1);const j=all.indexOf(r);if(j>=0)all.splice(j,1);saveMine();updAllRoutes();setRoute(ROUTES[0]);
-};
+async function delMine(r){
+ if(!r||!r.mine)return;const v=await ask(t('delQ'),r.name+' · '+t('delP'),[{label:t('delNo'),val:0},{label:t('delOk'),val:1,p:true}]);if(!v)return;
+ const i=MINE.indexOf(r);if(i>=0)MINE.splice(i,1);const j=all.indexOf(r);if(j>=0)all.splice(j,1);saveMine();updAllRoutes();
+ if(cur===r)setRoute(ROUTES[0]);else renderAll();
+}
+$('delBtn').onclick=()=>delMine(cur);
 window.addEventListener('pagehide',()=>{if(custom.done&&custom.path){commitCustom();custom.done=false;custom.path=null;custom.pts=[]}});
 async function finishRoute(){
  if(custom.pts.length<2||custom.done)return;drawing=false;
