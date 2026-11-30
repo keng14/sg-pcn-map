@@ -362,6 +362,7 @@ const ROUTES=[
   {n:"Bedok Reservoir",pi:12,ty:'park',d:{th:"ขากลับผ่านสวนและอ่างเก็บน้ำ ก่อนลงใต้สู่ Katong",en:"On the way back via the reservoir park before heading south to Katong"}},
   {n:"Katong Park (จบ / Finish)",pi:15,ty:'park',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 วง ประมาณ 36 กม. ตามเส้นในแอป",en:"Back at the start: one full loop of about 36 km along the drawn line"}}]}
 ];
+ROUTES.forEach(r=>r.pts.forEach(q=>{if(r.path&&q.pi!=null){q.lng=r.path[q.pi][0];q.lat=r.path[q.pi][1]}}));
 const custom={id:'custom',name:'',sub:{},kind:'run',color:'#7c3aed',pts:[],round:false,done:false};
 const all=[...ROUTES,custom];
 function ROUTES_I18N(){custom.name=t('custom');custom.sub={th:T.th.customSub,en:T.en.customSub}}
