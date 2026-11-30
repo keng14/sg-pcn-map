@@ -82,6 +82,11 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 .btn.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
 .hint{font-size:12px;color:var(--sub);line-height:1.5;margin:6px 0 0}
 
+.trn{margin:0 0 8px;padding:8px 10px;background:#f5f3ff;border-radius:10px;font-size:13px;line-height:1.5;color:#4c1d95}
+.trn a{color:var(--teal);font-weight:600}
+.near{list-style:none;margin:0;padding:0}
+.near li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.near li b{color:#6d28d9}.near small{color:var(--sub)}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--orange);border:3px solid #fff;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 .me{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 6px rgba(15,118,110,.28)}
 
@@ -98,7 +103,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 
 <aside id="wp" hidden aria-live="polite">
   <div class="art"><span class="num" id="wpNum"></span><button class="x" id="wpClose" aria-label="ปิด">×</button><div id="wpArt"></div></div>
-  <div class="txt"><h3 id="wpTitle"></h3><p id="wpDesc"></p>
+  <div class="txt"><h3 id="wpTitle"></h3><p id="wpDesc"></p><div class="trn" id="wpTr"></div>
     <label class="photo">เพิ่มรูปของฉัน<input type="file" id="photoIn" accept="image/*" hidden></label>
   </div>
 </aside>
@@ -124,8 +129,11 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
   <div id="panes">
     <div class="pane" id="pane-routes">
       <div class="sec"><p class="h">เลือกเส้นทาง</p><div id="routeCards"></div></div>
+      <div class="sec"><p class="h">MRT ใกล้เส้นทาง</p><ul class="near" id="nearList"></ul>
+        <p class="hint" id="mrtSrc"></p></div>
       <div class="sec"><p class="h">สรุปเส้นทาง</p>
         <div class="stats"><div class="stat"><b id="stDist">—</b><small>ระยะทาง</small></div><div class="stat"><b id="stRun">—</b><small>วิ่ง</small></div><div class="stat"><b id="stRide">—</b><small>ปั่น</small></div></div>
+        <p class="hint" id="stDummy" hidden></p>
         <p class="hint">เส้นทางเป็นเส้นโดยประมาณที่ลากเชื่อมระหว่างจุดแวะ ไม่ได้ตามทางเดินจริงทุกช่วง ใช้ดูภาพรวมและบรรยากาศ</p></div>
     </div>
 
@@ -144,6 +152,9 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
         </div></div>
       <div class="sec"><p class="h">กล้องและอาคาร</p>
         <div class="row"><span>อาคาร 3 มิติ</span><button id="sw3d" class="switch" role="switch" aria-checked="true" aria-label="อาคาร 3 มิติ"></button></div>
+        <div class="row"><span>สถานี MRT/LRT</span><button id="swMrt" class="switch" role="switch" aria-checked="true" aria-label="สถานี MRT"></button></div>
+        <div class="row"><span>ป้ายรถเมล์ (ซูมใกล้)</span><button id="swBus" class="switch" role="switch" aria-checked="false" aria-label="ป้ายรถเมล์"></button></div>
+        <div class="row"><span>โหมดประหยัด (เบา)</span><button id="swLite" class="switch" role="switch" aria-checked="false" aria-label="โหมดประหยัด"></button></div>
         <div class="row"><span>กล้องตามเส้นทางตอนเล่น</span><button id="swFollow" class="switch" role="switch" aria-checked="true" aria-label="กล้องตามเส้นทาง"></button></div>
         <label class="lbl" for="pitch"><span>เอียงมุมมอง</span><output id="pitchV">62°</output></label>
         <input id="pitch" type="range" min="0" max="85" value="62">
@@ -185,8 +196,8 @@ const ROUTES = [
   {n:'ECP Fort Road',lng:103.8990,lat:1.2995,t:'beach',d:'ต้นทางสวนชายหาดยาวหลายกิโลเมตร มีเลนจักรยานแยก'},
   {n:'East Coast Lagoon',lng:103.9310,lat:1.3010,t:'beach',d:'ลากูนและร้านอาหารริมทะเล จุดพักยอดนิยมของนักปั่น'}]}
 ];
-const SUN={morning:{position:[1.15,110,55],color:'#ffe3c2',intensity:.55},noon:{position:[1.15,210,30],color:'#ffffff',intensity:.6},
- evening:{position:[1.15,260,68],color:'#ffb27a',intensity:.5},night:{position:[1.15,210,80],color:'#8fa8d8',intensity:.3}};
+const SUN={morning:{position:[1.15,110,45],color:'#fff1de',intensity:.4},noon:{position:[1.15,210,35],color:'#ffffff',intensity:.38},
+ evening:{position:[1.15,260,55],color:'#ffe2c4',intensity:.4},night:{position:[1.15,210,60],color:'#dbe6ff',intensity:.35}};
 
 /* ================= ภาพประกอบ SVG ================= */
 function art(type){
@@ -210,14 +221,70 @@ const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.o
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 let sun='noon';
 function applySun(k){sun=k;map.setLight({anchor:'map',...SUN[k]});document.querySelectorAll('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===k)))}
+let vsrc=null;
+const BCOL=['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#faf6ee',40,'#f1ece2',120,'#e6ebf1',250,'#d9e1ec'];
 function add3D(){
  if(map.getLayer('b3d'))return;
- const st=map.getStyle();const src=Object.keys(st.sources).find(i=>st.sources[i].type==='vector');if(!src)return;
- const sym=st.layers.find(l=>l.type==='symbol');
- map.addLayer({id:'b3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:14,paint:{
-  'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#ece6d8',60,'#cfc3a6',200,'#a08f70'],
-  'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],
-  'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-vertical-gradient':true,'fill-extrusion-opacity':1}},sym?sym.id:undefined);
+ const st=map.getStyle();vsrc=Object.keys(st.sources).find(i=>st.sources[i].type==='vector');if(!vsrc)return;
+ const sym=st.layers.find(l=>l.type==='symbol'),H=['coalesce',['get','render_height'],['get','height'],8];
+ const paint={'fill-extrusion-color':BCOL,'fill-extrusion-height':H,'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
+  'fill-extrusion-vertical-gradient':false,'fill-extrusion-opacity':1};
+ // ตึกสูงเห็นตั้งแต่ซูม 14 ส่วนตึกเตี้ยเริ่มซูม 16 เพื่อให้เบา
+ map.addLayer({id:'b3d',type:'fill-extrusion',source:vsrc,'source-layer':'building',minzoom:14,filter:['>=',H,20],paint},sym?sym.id:undefined);
+ map.addLayer({id:'b3d-low',type:'fill-extrusion',source:vsrc,'source-layer':'building',minzoom:16,filter:['<',H,20],paint},sym?sym.id:undefined);
+ map.addLayer({id:'bus-stop',type:'circle',source:vsrc,'source-layer':'poi',minzoom:15,layout:{visibility:'none'},
+  filter:['==',['get','class'],'bus'],paint:{'circle-radius':5,'circle-color':'#2563eb','circle-stroke-color':'#fff','circle-stroke-width':2}});
+}
+
+/* ================= MRT ================= */
+let stations=[],stMode='tiles',stMap={};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function setStations(m){
+ stations=Object.entries(m).map(([name,ex])=>({name,exits:ex,c:[avg(ex.map(e=>e[0])),avg(ex.map(e=>e[1]))]}));
+ const f=stations.map(s=>({type:'Feature',properties:{name:s.name},geometry:{type:'Point',coordinates:s.c}}));
+ const src=map.getSource('mrt');if(src)src.setData({type:'FeatureCollection',features:f});
+ renderNear();
+}
+async function loadStations(){
+ try{const r=await fetch('data/mrt-exits.geojson');if(r.ok){const g=await r.json();const m={};
+  g.features.forEach(f=>{const p=f.properties||{};const n=String(p.STATION_NA||'').replace(/\s*(MRT|LRT)\s*STATION/i,'').trim();
+   if(n&&f.geometry&&f.geometry.type==='Point')(m[n]=m[n]||[]).push(f.geometry.coordinates)});
+  if(Object.keys(m).length){stMode='file';setStations(m);return}}}catch(e){}
+ stMode='tiles';collectTiles();
+}
+function collectTiles(){
+ if(stMode!=='tiles'||!vsrc)return;
+ let n=0;
+ try{map.querySourceFeatures(vsrc,{sourceLayer:'poi',filter:['in',['get','class'],['literal',['railway','subway']]]}).forEach(f=>{
+  const nm=f.properties&&(f.properties['name:en']||f.properties.name);if(!nm||f.geometry.type!=='Point')return;
+  const k=String(nm).replace(/\s*(MRT|LRT)\s*Station/i,'').trim();if(!stMap[k]){stMap[k]=[f.geometry.coordinates];n++}})}catch(e){}
+ if(n)setStations(stMap);
+}
+function nearestStation(lng,lat){
+ let best=null;
+ stations.forEach(s=>s.exits.forEach(e=>{const d=hav([lng,lat],e);if(!best||d<best.d)best={name:s.name,d}}));
+ return best;
+}
+const walk=m=>Math.max(1,Math.round(m*1.3/80));
+function renderNear(){
+ const ul=document.getElementById('nearList'),note=document.getElementById('mrtSrc');if(!ul)return;
+ note.textContent=stMode==='file'?'ข้อมูลสถานีจาก LTA (ไฟล์ MRT Station Exit) ระยะเป็นเส้นตรง':
+  'ตอนนี้ใช้สถานีจากแผนที่ ซึ่งอาจไม่ครบ ใส่ไฟล์ LTA MRT Station Exit ที่ data/mrt-exits.geojson เพื่อให้ครบและแม่นขึ้น';
+ ul.innerHTML='';
+ if(!stations.length||path.length<2){ul.innerHTML='<li><small>กำลังหาสถานี…</small></li>';return}
+ const res=[];
+ stations.forEach(s=>{let md=1e9,at=0;
+  path.forEach(p=>s.exits.forEach(e=>{const d=hav(p.c,e);if(d<md){md=d;at=p.d}}));
+  if(md<=800)res.push({name:s.name,d:md,at})});
+ res.sort((a,b)=>a.at-b.at);
+ if(!res.length){ul.innerHTML='<li><small>ไม่พบสถานีภายใน 800 ม. จากเส้นทาง</small></li>';return}
+ res.forEach(r=>{const li=document.createElement('li');
+  li.innerHTML=`<span><b>${r.name}</b><br><small>ที่ ${km(r.at)} จากจุดเริ่ม</small></span><span>${Math.round(r.d)} ม.<br><small>เดิน ~${walk(r.d)} นาที</small></span>`;ul.appendChild(li)});
+}
+function transitHtml(q){
+ const n=nearestStation(q.lng,q.lat);
+ const url=`https://www.google.com/maps/dir/?api=1&destination=${q.lat},${q.lng}&travelmode=transit`;
+ return (n?`MRT ใกล้สุด: <b>${n.name}</b> ราว ${Math.round(n.d)} ม. (เดิน ~${walk(n.d)} นาที)<br>`:'')+`<a href="${url}" target="_blank" rel="noopener">ดูสายรถเมล์/MRT ไปจุดนี้ ↗</a>`;
 }
 
 /* ================= เส้นทาง ================= */
@@ -263,7 +330,7 @@ function setRoute(r,fit=true){
   ['route-casing','route-line','done-line'].forEach(id=>{if(map.getLayer(id))map.setPaintProperty(id,id==='route-casing'?'line-color':'line-color',id==='route-casing'?'#fff':(id==='done-line'?'#0F766E':r.color))})}
  if(!me){meEl=document.createElement('div');meEl.className='me';me=new maplibregl.Marker({element:meEl});}
  if(path.length){me.setLngLat(path[0].c).addTo(map)}else me.remove();
- renderAll();hideCard();
+ renderAll();renderNear();hideCard();
  if(fit)fitAll();
 }
 function fitAll(){
@@ -308,6 +375,7 @@ function selectStop(i,fly){
  document.getElementById('wpNum').textContent='จุดที่ '+(i+1)+' / '+cur.pts.length;
  document.getElementById('wpTitle').textContent=q.n;
  document.getElementById('wpDesc').textContent=q.d||'จุดที่คุณเพิ่มเอง';
+ document.getElementById('wpTr').innerHTML=transitHtml(q);
  const a=document.getElementById('wpArt');
  a.innerHTML=q.photo?'':art(q.t||'park');
  if(q.photo){const im=new Image();im.src=q.photo;im.alt=q.n;a.appendChild(im)}
@@ -348,7 +416,14 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
 const grab=document.getElementById('grab'),panes=document.getElementById('panes'),tabs=document.getElementById('tabs');
 grab.onclick=()=>{const open=grab.getAttribute('aria-expanded')==='true';grab.setAttribute('aria-expanded',String(!open));panes.hidden=tabs.hidden=open};
 function sw(id,v){document.getElementById(id).setAttribute('aria-checked',String(v))}
-document.getElementById('sw3d').onclick=e=>{const v=map.getLayoutProperty('b3d','visibility')!=='none';map.setLayoutProperty('b3d','visibility',v?'none':'visible');sw('sw3d',!v)};
+let lite=false;
+function applyB(){const on=document.getElementById('sw3d').getAttribute('aria-checked')==='true';
+ map.setLayoutProperty('b3d','visibility',on?'visible':'none');map.setLayoutProperty('b3d-low','visibility',on&&!lite?'visible':'none')}
+document.getElementById('sw3d').onclick=()=>{sw('sw3d',document.getElementById('sw3d').getAttribute('aria-checked')!=='true');applyB()};
+document.getElementById('swLite').onclick=()=>{setLite(!lite)};
+function setLite(v){lite=v;sw('swLite',v);applyB();try{map.setPixelRatio(v?1:Math.min(devicePixelRatio,2))}catch(e){}}
+document.getElementById('swMrt').onclick=()=>{const v=document.getElementById('swMrt').getAttribute('aria-checked')!=='true';sw('swMrt',v);['mrt-dot','mrt-lbl'].forEach(i=>map.setLayoutProperty(i,'visibility',v?'visible':'none'))};
+document.getElementById('swBus').onclick=()=>{const v=document.getElementById('swBus').getAttribute('aria-checked')!=='true';sw('swBus',v);map.setLayoutProperty('bus-stop','visibility',v?'visible':'none')};
 document.getElementById('swFollow').onclick=()=>{follow=!follow;sw('swFollow',follow)};
 document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>applySun(b.dataset.time));
 document.getElementById('pitch').oninput=e=>{pitchV=+e.target.value;document.getElementById('pitchV').textContent=pitchV+'°';map.setPitch(pitchV)};
@@ -384,12 +459,18 @@ document.getElementById('gpxBtn').onclick=()=>{
 /* ================= เริ่มต้น ================= */
 map.on('load',()=>{
  applySun('noon');add3D();
+ map.addSource('mrt',{type:'geojson',data:EMPTY});
+ map.addLayer({id:'mrt-dot',type:'circle',source:'mrt',minzoom:11,paint:{'circle-radius':6,'circle-color':'#7c3aed','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
+ map.addLayer({id:'mrt-lbl',type:'symbol',source:'mrt',minzoom:12.5,layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true},paint:{'text-color':'#5b21b6','text-halo-color':'#fff','text-halo-width':1.6}});
+ loadStations();
+ if((navigator.hardwareConcurrency||8)<=4)setLite(true);
  map.addSource('route',{type:'geojson',data:EMPTY});map.addSource('done',{type:'geojson',data:EMPTY});
  map.addLayer({id:'route-casing',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':9}});
  map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':ROUTES[0].color,'line-width':5}});
  map.addLayer({id:'done-line',type:'line',source:'done',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0F766E','line-width':5}});
  setRoute(ROUTES[0]);
 });
+map.on('idle',collectTiles);
 map.on('error',e=>console.error(e&&e.error?e.error.message:e));
 </script>
 </body>
