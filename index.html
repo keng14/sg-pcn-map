@@ -263,7 +263,7 @@ th:{howTitle:'วิธีใช้ (3 ขั้นตอน)',howSub:'ใช้
  mrtFile:'ข้อมูลสถานีจาก LTA ระยะเป็นเส้นตรง',mrtTiles:'ตอนนี้ใช้สถานีจากแผนที่ ซึ่งอาจไม่ครบ ใส่ไฟล์ data/mrt-exits.geojson เพื่อให้ครบและแม่นขึ้น',
  mrtWait:'กำลังหาสถานี…',mrtNone:'ไม่พบสถานีภายใน 800 ม. จากเส้นทาง',atKm:'ที่ {a} จากจุดเริ่ม',walk:'เดิน ~{a} นาที',
  stopsTitle:'จุดแวะตามเส้นทาง',noStops:'ยังไม่มีจุด ไปแท็บ "สร้างเอง" แล้วแตะแผนที่',fromStart:'{a} จากจุดเริ่ม',
- styleH:'รูปแบบแผนที่',transitH:'ระบบขนส่ง',mrt:'สถานี MRT/LRT',lyrTitle:'เปิด/ปิดชั้นแผนที่',labels:'ชื่อสถานที่และป้าย',b3d:'อาคาร 3 มิติ',mrtAll:'MRT (สถานี + เส้นสาย)',cycleShort:'ทางจักรยาน LTA',mline:'เส้นสาย MRT (สีตามสาย)',mlOk:'ครบทุกสถานี',mlMiss:'ไม่พบ {a} สถานีในข้อมูล (ใส่ไฟล์ data/mrt-exits.geojson)',mlWait:'รอข้อมูลสถานี…',bus:'ป้ายรถเมล์',busNote:'แสดงเมื่อซูมใกล้',
+ styleH:'รูปแบบแผนที่',transitH:'ระบบขนส่ง',mrt:'สถานี MRT/LRT',mapErr:'โหลดแผนที่ไม่ได้ ตรวจว่าออนไลน์อยู่และเบราว์เซอร์รองรับ WebGL แล้วรีเฟรช',lyrTitle:'เปิด/ปิดชั้นแผนที่',labels:'ชื่อสถานที่และป้าย',b3d:'อาคาร 3 มิติ',mrtAll:'MRT (สถานี + เส้นสาย)',cycleShort:'ทางจักรยาน LTA',mline:'เส้นสาย MRT (สีตามสาย)',mlOk:'ครบทุกสถานี',mlMiss:'ไม่พบ {a} สถานีในข้อมูล (ใส่ไฟล์ data/mrt-exits.geojson)',mlWait:'รอข้อมูลสถานี…',bus:'ป้ายรถเมล์',busNote:'แสดงเมื่อซูมใกล้',
  dataH:'สวนและทางวิ่ง/ปั่น',pcn:'Park Connector (PCN)',cycle:'ทางจักรยาน LTA',parks:'สวนและเขตอนุรักษ์ NParks',sport:'สถานที่กีฬา ActiveSG',
  loading:'กำลังโหลด…',missing:'ไม่พบไฟล์ {a}',loaded:'{a} รายการ',
  camH:'กล้อง',follow:'กล้องตามเส้นทางตอนเล่น',lite:'โหมดประหยัด (เบา)',tilt:'เอียงมุมมอง',fit:'ดูทั้งเส้นทาง',
@@ -288,7 +288,7 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
  mrtFile:'Station data from LTA. Distances are straight-line.',mrtTiles:'Using stations from the map, which may be incomplete. Add data/mrt-exits.geojson for full, accurate data.',
  mrtWait:'Finding stations…',mrtNone:'No station within 800 m of the route',atKm:'At {a} from start',walk:'~{a} min walk',
  stopsTitle:'Stops along the route',noStops:'No stops yet. Open "Create" and tap the map',fromStart:'{a} from start',
- styleH:'Map style',transitH:'Public transport',mrt:'MRT/LRT stations',lyrTitle:'Map layers on/off',labels:'Place names and labels',b3d:'3D buildings',mrtAll:'MRT (stations + lines)',cycleShort:'LTA bike routes',mline:'MRT lines (colour-coded)',mlOk:'All stations found',mlMiss:'{a} stations not found (add data/mrt-exits.geojson)',mlWait:'Waiting for station data…',bus:'Bus stops',busNote:'Shown when zoomed in',
+ styleH:'Map style',transitH:'Public transport',mrt:'MRT/LRT stations',mapErr:'Could not load the map. Check you are online and that WebGL is supported, then refresh.',lyrTitle:'Map layers on/off',labels:'Place names and labels',b3d:'3D buildings',mrtAll:'MRT (stations + lines)',cycleShort:'LTA bike routes',mline:'MRT lines (colour-coded)',mlOk:'All stations found',mlMiss:'{a} stations not found (add data/mrt-exits.geojson)',mlWait:'Waiting for station data…',bus:'Bus stops',busNote:'Shown when zoomed in',
  dataH:'Parks and running/cycling paths',pcn:'Park Connector (PCN)',cycle:'LTA cycling paths',parks:'NParks parks and reserves',sport:'ActiveSG sport facilities',
  loading:'Loading…',missing:'File {a} not found',loaded:'{a} items',
  camH:'Camera',follow:'Camera follows route when playing',lite:'Lite mode (faster)',tilt:'Tilt',fit:'Fit whole route',
@@ -359,7 +359,13 @@ function art(type){
 
 /* ================= แผนที่ ================= */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[103.8545,1.2868],zoom:13,pitch:62,bearing:-20,maxPitch:85,attributionControl:{compact:true}});
+// ถ้าแผนที่เริ่มไม่ได้ (ออฟไลน์ / เบราว์เซอร์ไม่รองรับ WebGL) ให้แอปยังใช้งานเมนูได้ ไม่ค้างที่หน้าแรก
+const nil=new Proxy(function(){},{get:()=>nil,apply:()=>nil,construct:()=>nil,set:()=>true});
+let mapOk=true;
+const map=(()=>{try{
+ if(typeof maplibregl==='undefined')throw new Error('maplibre-gl not loaded');
+ return new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[103.8545,1.2868],zoom:13,pitch:62,bearing:-20,maxPitch:85,attributionControl:{compact:true}});
+}catch(e){mapOk=false;console.error(e);window.maplibregl={Map:nil,NavigationControl:nil,Marker:nil,LngLatBounds:nil,Popup:nil};return nil}})();
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 map.setLight({anchor:'map',position:[1.15,210,35],color:'#ffffff',intensity:.38});
 const EMPTY={type:'FeatureCollection',features:[]};
@@ -451,7 +457,7 @@ function update(cam){
   map.jumpTo({center:p.c,bearing:mode==='2d'?0:bear,pitch:pitchV,zoom:mode==='2d'?15.5:16.2})}
 }
 function setPlayUI(){const b=$('play');b.textContent=playing?'❚❚':'▶';b.setAttribute('aria-label',t(playing?'pause':'play'))}
-$('play').onclick=()=>{if(path.length<2)return;if(pos>=total)pos=0;playing=!playing;setPlayUI();if(playing){bear=map.getBearing();last=performance.now();requestAnimationFrame(frame)}};
+$('play').onclick=()=>{if(!mapOk||path.length<2)return;if(pos>=total)pos=0;playing=!playing;setPlayUI();if(playing){bear=map.getBearing();last=performance.now();requestAnimationFrame(frame)}};
 $('seek').oninput=e=>{pos=e.target.value/1000*total;update(true)};
 $('speed').onchange=e=>speed=+e.target.value;
 map.on('dragstart',()=>{if(playing&&follow){follow=false;sw('swFollow',false)}});
@@ -687,7 +693,7 @@ $('gpxBtn').onclick=()=>{
 
 /* ================= หน้าเปิด ================= */
 function showIntro(step){$('intro').hidden=false;$('pg1').hidden=step!==1;$('pg2').hidden=step!==2}
-document.querySelectorAll('#pg1 [data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);showIntro(2)});
+document.querySelectorAll('#pg1 [data-lang]').forEach(b=>b.onclick=()=>{showIntro(2);try{setLang(b.dataset.lang)}catch(e){console.error(e)}});
 document.querySelectorAll('#introMode [data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('goBtn').onclick=()=>{store.set('seen','1');$('intro').hidden=true;fitAll()};
 $('helpBtn').onclick=()=>showIntro(2);
@@ -711,6 +717,7 @@ map.on('load',()=>{
  loadStations();if((navigator.hardwareConcurrency||8)<=4)setLite(true);
  Object.keys(LS).forEach(k=>setLayer(k,LS[k]));setRoute(ROUTES[0]);
 });
+if(!mapOk){try{setRoute(ROUTES[0],false)}catch(e){console.error(e)}}
 map.on('idle',collectTiles);
 map.on('error',e=>console.error(e&&e.error?e.error.message:e));
 
@@ -723,6 +730,7 @@ map.on('error',e=>console.error(e&&e.error?e.error.message:e));
  LS.b3d=mode==='3d';
  if(mode==='2d'){pitchV=0;$('pitch').value=0;$('pitch').disabled=true;$('pitchV').textContent='0°';map.setPitch(0)}
  if(store.get('seen')==='1'&&l){$('intro').hidden=true}else{showIntro(1)}
+ if(!mapOk)setTimeout(()=>toast(t('mapErr')),400);
 })();
 </script>
 </body>
