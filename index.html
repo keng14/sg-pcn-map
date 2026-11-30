@@ -248,6 +248,17 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 <div id="dlg" hidden role="dialog" aria-modal="true"><div class="box"><h3 id="dT"></h3><p id="dP"></p><div class="opts" id="dB"></div></div></div>
 <div id="toast" hidden></div>
 
+<div id="errBar" hidden style="position:fixed;z-index:40;left:8px;right:8px;bottom:8px;background:#7f1d1d;color:#fff;padding:8px 12px;border-radius:10px;font:12px/1.4 system-ui,sans-serif"></div>
+<script>
+// ตัวช่วยสำรอง: ให้ปุ่มหน้าเปิดทำงานได้เสมอ และแสดงข้อความ error บนจอ (ช่วยหาสาเหตุ)
+(function(){
+ var g=function(i){return document.getElementById(i)};
+ var bs=document.querySelectorAll('#pg1 [data-lang]');
+ for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){g('pg1').hidden=true;g('pg2').hidden=false});
+ g('goBtn').addEventListener('click',function(){g('intro').hidden=true});
+ window.addEventListener('error',function(e){var b=g('errBar');b.hidden=false;b.textContent='Error: '+(e.message||'')+(e.lineno?' (line '+e.lineno+')':'');setTimeout(function(){b.hidden=true},12000)});
+})();
+</script>
 <script>
 /* ================= ภาษา ================= */
 const T={
@@ -367,7 +378,6 @@ const map=(()=>{try{
  return new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[103.8545,1.2868],zoom:13,pitch:62,bearing:-20,maxPitch:85,attributionControl:{compact:true}});
 }catch(e){mapOk=false;console.error(e);window.maplibregl={Map:nil,NavigationControl:nil,Marker:nil,LngLatBounds:nil,Popup:nil};return nil}})();
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
-map.setLight({anchor:'map',position:[1.15,210,35],color:'#ffffff',intensity:.38});
 const EMPTY={type:'FeatureCollection',features:[]};
 const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c}});
 const R=6371000,rad=Math.PI/180;
@@ -700,6 +710,7 @@ $('helpBtn').onclick=()=>showIntro(2);
 
 /* ================= เริ่มต้น ================= */
 map.on('load',()=>{
+ try{map.setLight({anchor:'map',position:[1.15,210,35],color:'#ffffff',intensity:.38})}catch(e){console.error(e)}
  add3D();
  map.addSource('mrt',{type:'geojson',data:EMPTY});
  map.addLayer({id:'mrt-dot',type:'circle',source:'mrt',minzoom:11,paint:{'circle-radius':6,'circle-color':'#7c3aed','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
