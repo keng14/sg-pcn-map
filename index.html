@@ -104,6 +104,18 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 #lyrPop{position:fixed;z-index:6;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 140px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(15,23,42,.28);padding:10px 14px 6px}
 #lyrPop h4{margin:2px 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 #lyrPop h4 button{border:0;background:transparent;font-size:20px;width:40px;height:40px}
+.gpsBtn{position:absolute;z-index:4;right:10px;top:calc(130px + env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;border:0;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.25);display:grid;place-items:center;font-size:20px}
+.gpsBtn[aria-pressed=true]{background:#1a73e8;color:#fff}
+.gpsDot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)}
+.gpsInfo{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5}
+.gpsInfo b{font-size:16px}.gpsInfo a{color:#1a73e8;font-weight:600}
+.wx{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.wx h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:center}.wx h4 small{font-weight:400;color:var(--sub);font-size:11px}
+.wx .g{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.wx .g div{background:#f8fafc;border-radius:10px;padding:7px 9px;font-size:12px;color:var(--sub)}.wx .g b{display:block;font-size:15px;color:var(--ink)}
+.wx .warn{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:13px;line-height:1.45}
+.wx .best{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--teal-l);font-size:13px;line-height:1.5}
+.lvl{display:inline-block;padding:0 6px;border-radius:6px;color:#fff;font-size:11px;margin-left:4px}
 .sum{border:1.5px solid var(--teal);background:var(--teal-l);border-radius:14px;padding:12px;margin-bottom:10px}
 .sum h4{margin:0;font-size:15px}.sum .big{font-size:30px;font-weight:800;line-height:1.1;margin:4px 0}.sum .big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:6px}
 .sum .row2{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink)}.sum .row2 span{white-space:nowrap}
@@ -209,7 +221,9 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  </div>
  <div id="panes">
   <div class="pane" id="pane-routes">
+   <div class="gpsInfo" id="gpsInfo" hidden aria-live="polite"></div>
    <div class="sum" id="rtSum" hidden></div>
+   <div class="wx" id="wxCard"></div>
    <div class="sec"><p class="h" data-i="zoneH"></p><div class="btns" id="zoneChips" style="gap:6px"></div><div id="zoneCard"></div></div>
    <div class="sec"><p class="h" data-i="pickRoute"></p><div id="routeCards"></div></div>
    <div class="sec"><p class="h" data-i="nearMrt"></p><ul class="near" id="nearList"></ul><p class="hint" id="mrtSrc"></p></div>
@@ -264,6 +278,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  </div>
 </section>
 
+<button class="gpsBtn" id="gpsBtn" aria-pressed="false" data-ia="gpsL">📍</button>
 <div id="lyrPop" hidden role="group" aria-label="Layers">
  <h4><span data-i="lyrTitle"></span><button id="lyrClose" data-ia="close">×</button></h4>
  <div class="row"><span>🎨 <span data-i="zonesL"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="zones"></button></div>
@@ -313,7 +328,7 @@ th:{howTitle:'วิธีใช้ (3 ขั้นตอน)',howSub:'ใช้
  hintIdle:'กด "เริ่มวาด" แล้วแตะแผนที่ตามลำดับที่จะวิ่งหรือปั่น เสร็จแล้วกด "จบเส้นทาง"',hintNeed2:'ต้องมีอย่างน้อย 2 จุด (ตอนนี้ {a} จุด)',hintDrawing:'เพิ่มแล้ว {a} จุด · แตะต่อได้เลย หรือกด "จบเส้นทาง"',
  hintDone:'เส้นทางเสร็จแล้ว กดเล่นเพื่อพรีวิว หรือดาวน์โหลด GPX',
  kindH:'ประเภทกิจกรรม',saveH:'บันทึก',gpx:'ดาวน์โหลด GPX',clear:'ล้างเส้นทาง',photoHint:'กดจุดในแท็บ "จุดแวะ" เพื่อใส่รูปของคุณเองได้',
- finQ:'เส้นทางนี้เป็นแบบไหน?',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',loopOpt:'วงรอบ (Loop) · วนกลับจุดเริ่มต้น',finH:'สรุปเส้นทางที่สร้าง',vOver:'ภาพรวม',vChase:'ตามหลัง',vEye:'มุมสายตา',vSv:'Street View',viewH:'มุมกล้อง',sumStops:'{a} จุดแวะ',sumKindRun:'วิ่ง',sumKindRide:'ปั่น',sumLoop:'วงรอบ',sDist:'ระยะทาง',sTime:'เวลาโดยประมาณ',sAsc:'ความสูงสะสมขึ้น',sDesc:'ลง',styleRt:'สีและขอบของเส้นทาง',bWhite:'ขอบขาว',bDark:'ขอบเข้ม',bNone:'ไม่มีขอบ',fWait:'กำลังประมาณความสูง…',fNA:'ประมาณความสูงไม่ได้ (ต้องออนไลน์)',fEst:'ประมาณจากข้อมูลความสูงของแผนที่ อาจคลาดเคลื่อนราว ±10 ม.',
+ finQ:'เส้นทางนี้เป็นแบบไหน?',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',loopOpt:'วงรอบ (Loop) · วนกลับจุดเริ่มต้น',finH:'สรุปเส้นทางที่สร้าง',gpsL:'ตำแหน่งของฉัน',gpsOn:'คุณอยู่บนเส้นทาง',gpsDone:'ผ่านไป {a}',gpsLeft:'เหลือ {a}',gpsOff:'ห่างจากเส้นทาง {a}',gpsToStart:'นำทางไปจุดเริ่มต้น ↗',gpsAcc:'ความแม่นยำ ±{a} ม.',gpsDeny:'ไม่ได้รับสิทธิ์ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในเบราว์เซอร์แล้วลองใหม่',gpsNo:'อุปกรณ์นี้หาตำแหน่งไม่ได้',gpsWait:'กำลังหาตำแหน่ง…',gpsFinish:'ถึงจุดหมายแล้ว 🎉',wxH:'อากาศตอนนี้',wxNow:'อุณหภูมิ',wxFeel:'รู้สึกเหมือน',wxHum:'ความชื้น',wxSky:'ท้องฟ้า (2 ชม.)',wxPsi:'ค่าฝุ่น PSI 24 ชม.',wxUv:'UV สูงสุดวันนี้',wxSun:'พระอาทิตย์ขึ้น/ตก',wxRain:'โอกาสฝน (ชม.นี้)',wxLoad:'กำลังโหลดข้อมูลอากาศ…',wxErr:'โหลดข้อมูลอากาศไม่ได้ (ต้องออนไลน์)',wxSrc:'NEA · Open-Meteo',wxBest:'ช่วงเวลาที่เหมาะ: {a}',wxNoBest:'วันนี้ร้อนทั้งวัน เลือกเช้ามืดและพกน้ำ',wxDur:'ใช้เวลาประมาณ {a} นาที ควรเริ่มก่อน {b} เพื่อจบก่อนแดดแรง',wThunder:'มีฝนฟ้าคะนอง เลี่ยงที่โล่ง ริมทะเล และทางในป่าสูง',wHeat:'อากาศร้อนมาก (รู้สึก {a}°) ลดความเร็ว ดื่มน้ำบ่อย และพักในร่ม',wPsi:'ค่าฝุ่นไม่ดีต่อสุขภาพ (PSI {a}) ควรลดการออกกำลังกายกลางแจ้ง',wUv:'UV สูงมากช่วงกลางวัน ใส่หมวกและครีมกันแดด',psiG:'ดี',psiM:'ปานกลาง',psiU:'ไม่ดีต่อสุขภาพ',psiV:'แย่มาก',psiH:'อันตราย',tomorrow:'พรุ่งนี้',vOver:'ภาพรวม',vChase:'ตามหลัง',vEye:'มุมสายตา',vSv:'Street View',viewH:'มุมกล้อง',sumStops:'{a} จุดแวะ',sumKindRun:'วิ่ง',sumKindRide:'ปั่น',sumLoop:'วงรอบ',sDist:'ระยะทาง',sTime:'เวลาโดยประมาณ',sAsc:'ความสูงสะสมขึ้น',sDesc:'ลง',styleRt:'สีและขอบของเส้นทาง',bWhite:'ขอบขาว',bDark:'ขอบเข้ม',bNone:'ไม่มีขอบ',fWait:'กำลังประมาณความสูง…',fNA:'ประมาณความสูงไม่ได้ (ต้องออนไลน์)',fEst:'ประมาณจากข้อมูลความสูงของแผนที่ อาจคลาดเคลื่อนราว ±10 ม.',
  doneToast:'บันทึกเส้นทางแล้ว · {a}',
  stopOf:'จุดที่ {a} / {b}',addPhoto:'เพิ่มรูปของฉัน',myPoint:'จุดที่คุณเพิ่มเอง',stopN:'จุดที่ {a}',
  nearest:'MRT ใกล้สุด: <b>{a}</b> ราว {b} ม. (เดิน ~{c} นาที)',go:'ดูสายรถเมล์/MRT ไปจุดนี้ ↗',
@@ -338,7 +353,7 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
  hintIdle:'Press "Start drawing", then tap the map in the order you will run or ride. Press "Finish route" when done.',hintNeed2:'Need at least 2 points (now {a})',hintDrawing:'{a} points added · keep tapping, or press "Finish route"',
  hintDone:'Route saved. Press Play to preview, or download the GPX.',
  kindH:'Activity',saveH:'Save',gpx:'Download GPX',clear:'Clear route',photoHint:'Tap a stop in the "Stops" tab to add your own photo.',
- finQ:'What kind of route is this?',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',loopOpt:'Loop · circle back to the start',finH:'Route summary',vOver:'Overview',vChase:'Chase',vEye:'Eye-level',vSv:'Street View',viewH:'Camera view',sumStops:'{a} stops',sumKindRun:'Run',sumKindRide:'Ride',sumLoop:'Loop',sDist:'Distance',sTime:'Estimated time',sAsc:'Ascent',sDesc:'Descent',styleRt:'Route colour and border',bWhite:'White border',bDark:'Dark border',bNone:'No border',fWait:'Estimating elevation…',fNA:'Elevation unavailable (needs internet)',fEst:'Estimated from map elevation data; may be off by about ±10 m.',
+ finQ:'What kind of route is this?',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',loopOpt:'Loop · circle back to the start',finH:'Route summary',gpsL:'My location',gpsOn:'You are on the route',gpsDone:'{a} done',gpsLeft:'{a} to go',gpsOff:'{a} from the route',gpsToStart:'Directions to the start ↗',gpsAcc:'Accuracy ±{a} m',gpsDeny:'Location permission denied. Allow location in your browser and try again.',gpsNo:'This device cannot find your location',gpsWait:'Finding your location…',gpsFinish:'You have arrived 🎉',wxH:'Weather now',wxNow:'Temperature',wxFeel:'Feels like',wxHum:'Humidity',wxSky:'Sky (next 2 h)',wxPsi:'24-h PSI (haze)',wxUv:'Max UV today',wxSun:'Sunrise / sunset',wxRain:'Rain chance (this hour)',wxLoad:'Loading weather…',wxErr:'Could not load weather (needs internet)',wxSrc:'NEA · Open-Meteo',wxBest:'Best time: {a}',wxNoBest:'Hot all day. Go at dawn and carry water.',wxDur:'Takes about {a} min. Start before {b} to finish before the sun gets strong.',wThunder:'Thundery showers expected. Avoid open fields, the seafront and exposed trails.',wHeat:'Very hot (feels like {a}°). Slow down, drink often and rest in the shade.',wPsi:'Unhealthy haze (PSI {a}). Reduce outdoor exercise.',wUv:'Very high UV around midday. Wear a cap and sunscreen.',psiG:'Good',psiM:'Moderate',psiU:'Unhealthy',psiV:'Very unhealthy',psiH:'Hazardous',tomorrow:'tomorrow',vOver:'Overview',vChase:'Chase',vEye:'Eye-level',vSv:'Street View',viewH:'Camera view',sumStops:'{a} stops',sumKindRun:'Run',sumKindRide:'Ride',sumLoop:'Loop',sDist:'Distance',sTime:'Estimated time',sAsc:'Ascent',sDesc:'Descent',styleRt:'Route colour and border',bWhite:'White border',bDark:'Dark border',bNone:'No border',fWait:'Estimating elevation…',fNA:'Elevation unavailable (needs internet)',fEst:'Estimated from map elevation data; may be off by about ±10 m.',
  doneToast:'Route saved · {a}',
  stopOf:'Stop {a} / {b}',addPhoto:'Add my photo',myPoint:'A point you added',stopN:'Stop {a}',
  nearest:'Nearest MRT: <b>{a}</b>, about {b} m ({c} min walk)',go:'See bus/MRT options to here ↗',
@@ -354,7 +369,7 @@ function applyLang(){
  document.querySelectorAll('#langPill [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  document.getElementById('map').setAttribute('aria-label','Singapore map');
  setPlayUI&&setPlayUI();
- if(typeof cur!=='undefined'){ROUTES_I18N();renderAll();renderNear();updateDraw();updateStatus();renderMlegend();updateMl();renderZoneChips();renderZoneCard();refreshZoneNames();renderSum();if(sel>=0)selectStop(sel,false)}
+ if(typeof cur!=='undefined'){ROUTES_I18N();renderAll();renderNear();updateDraw();updateStatus();renderMlegend();updateMl();renderZoneChips();renderZoneCard();refreshZoneNames();renderSum();renderWx();if(gpsPos)renderGps();if(sel>=0)selectStop(sel,false)}
 }
 function setLang(l){lang=l;store.set('lang',l);applyLang()}
 
@@ -472,7 +487,7 @@ function at(d){
  return{c:[a.c[0]+(b.c[0]-a.c[0])*f,a.c[1]+(b.c[1]-a.c[1])*f],i:lo};
 }
 function setRoute(r,fit=true){
- cur=r;build(r);pos=0;sel=-1;playing=false;setPlayUI();
+ cur=r;build(r);pos=0;sel=-1;$('seek').value=0;playing=false;setPlayUI();
  markers.forEach(m=>m.remove());markers=[];
  r.pts.forEach((q,i)=>{const e=document.createElement('div');e.className='pin';e.textContent=i+1;e.setAttribute('role','button');e.setAttribute('aria-label',pname(q,i));
   e.onclick=ev=>{ev.stopPropagation();if(r===custom&&drawing&&i===0&&r.pts.length>=2){finishRoute();return}selectStop(i,true)};markers.push(new maplibregl.Marker({element:e}).setLngLat([q.lng,q.lat]).addTo(map))});
@@ -481,7 +496,7 @@ function setRoute(r,fit=true){
   map.setPaintProperty('route-casing','line-color',r.bd==='dark'?'#111827':'#ffffff');map.setPaintProperty('route-casing','line-width',r.bd==='none'?0:9)}
  if(!me){const el=document.createElement('div');el.className='me';me=new maplibregl.Marker({element:el})}
  path.length?me.setLngLat(path[0].c).addTo(map):me.remove();
- ROUTES_I18N();renderAll();renderNear();hideCard();updateDraw();renderSum();if(cur!==custom||custom.done)calcElev();
+ ROUTES_I18N();renderAll();renderNear();hideCard();updateDraw();renderSum();loadWx();if(gpsPos)renderGps();if(cur!==custom||custom.done)calcElev();
  if(fit)fitAll();
 }
 function fitAll(){
@@ -519,7 +534,7 @@ function selectStop(i,fly){
  $('wpNum').textContent=t('stopOf',{a:i+1,b:cur.pts.length});$('wpSv').href=svUrl([q.lng,q.lat]);$('wpTitle').textContent=pname(q,i);$('wpDesc').textContent=pdesc(q);
  $('wpTr').innerHTML=transitHtml(q);
  const a=$('wpArt');a.innerHTML=q.photo?'':art(q.ty||'park');
- if(q.photo){const im=new Image();im.src=q.photo;im.alt=pname(q,i);im.loading='lazy';if(q.full){const l=document.createElement('a');l.href=q.full;l.target='_blank';l.rel='noopener';l.style.cssText='display:block;width:100%;height:100%';l.appendChild(im);a.appendChild(l)}else a.appendChild(im)}
+ if(q.photo){const im=new Image();im.alt=pname(q,i);if(q.full)im.onerror=()=>{a.innerHTML=art(q.ty||'park')};im.src=q.photo;if(q.full){const l=document.createElement('a');l.href=q.full;l.target='_blank';l.rel='noopener';l.style.cssText='display:block;width:100%;height:100%';l.appendChild(im);a.appendChild(l)}else a.appendChild(im)}
  $('wp').hidden=false;renderStops();
  if(fly){pos=wpD[i];update(false);map.flyTo({center:[q.lng,q.lat],zoom:mode==='2d'?15.5:16.2,pitch:pitchV,duration:reduce?0:900})}
 }
@@ -637,7 +652,12 @@ const MLINES=[
  {code:'CC',color:'#FA9E0D',n:{th:'วงกลม',en:'Circle'},st:['Dhoby Ghaut','Bras Basah','Esplanade','Promenade','Nicoll Highway','Stadium','Mountbatten','Dakota','Paya Lebar','MacPherson','Tai Seng','Bartley','Serangoon','Lorong Chuan','Bishan','Marymount','Caldecott','Botanic Gardens','Farrer Road','Holland Village','Buona Vista','one-north','Kent Ridge','Haw Par Villa','Pasir Panjang','Labrador Park','Telok Blangah','HarbourFront']},
  {code:'CE',color:'#FBBF4D',n:{th:'ส่วนต่อวงกลม',en:'Circle ext.'},st:['Promenade','Bayfront','Marina Bay']},
  {code:'DT',color:'#005EC4',n:{th:'ดาวน์ทาวน์',en:'Downtown'},st:['Bukit Panjang','Cashew','Hillview','Beauty World','King Albert Park','Sixth Avenue','Tan Kah Kee','Botanic Gardens','Stevens','Newton','Little India','Rochor','Bugis','Promenade','Bayfront','Downtown','Telok Ayer','Chinatown','Fort Canning','Bencoolen','Jalan Besar','Bendemeer','Geylang Bahru','Mattar','MacPherson','Ubi','Kaki Bukit','Bedok North','Bedok Reservoir','Tampines West','Tampines','Tampines East','Upper Changi','Expo']},
- {code:'TE',color:'#9D5B25',n:{th:'ทอมสัน-อีสต์โคสต์',en:'Thomson-East Coast'},st:['Woodlands North','Woodlands','Woodlands South','Springleaf','Lentor','Mayflower','Bright Hill','Upper Thomson','Caldecott','Stevens','Napier','Orchard Boulevard','Orchard','Great World','Havelock','Outram Park','Maxwell','Shenton Way','Marina Bay','Marina South','Gardens by the Bay','Tanjong Rhu','Katong Park','Tanjong Katong','Marine Parade','Marine Terrace','Siglap','Bayshore','Bedok South','Sungei Bedok']}
+ {code:'TE',color:'#9D5B25',n:{th:'ทอมสัน-อีสต์โคสต์',en:'Thomson-East Coast'},st:['Woodlands North','Woodlands','Woodlands South','Springleaf','Lentor','Mayflower','Bright Hill','Upper Thomson','Caldecott','Stevens','Napier','Orchard Boulevard','Orchard','Great World','Havelock','Outram Park','Maxwell','Shenton Way','Marina Bay','Marina South','Gardens by the Bay','Tanjong Rhu','Katong Park','Tanjong Katong','Marine Parade','Marine Terrace','Siglap','Bayshore','Bedok South','Sungei Bedok']},
+ {code:'SE',g:'SK',color:'#718472',n:{th:'LRT เซ็งกัง ตะวันออก',en:'Sengkang LRT East'},st:['Sengkang','Compassvale','Rumbia','Bakau','Kangkar','Ranggung','Sengkang']},
+ {code:'SW',g:'SK',color:'#718472',n:{th:'LRT เซ็งกัง ตะวันตก',en:'Sengkang LRT West'},st:['Sengkang','Cheng Lim','Farmway','Kupang','Thanggam','Fernvale','Layar','Tongkang','Renjong','Sengkang']},
+ {code:'PE',g:'PG',color:'#718472',n:{th:'LRT พังโกล ตะวันออก',en:'Punggol LRT East'},st:['Punggol','Cove','Meridian','Coral Edge','Riviera','Kadaloor','Oasis','Damai','Punggol']},
+ {code:'PW',g:'PG',color:'#718472',n:{th:'LRT พังโกล ตะวันตก',en:'Punggol LRT West'},st:['Punggol','Sam Kee','Teck Lee','Punggol Point','Samudera','Nibong','Sumang','Soo Teck','Punggol']},
+ {code:'BP',g:'BP',color:'#718472',n:{th:'LRT บูกิตปันจัง',en:'Bukit Panjang LRT'},st:['Choa Chu Kang','South View','Keat Hong','Teck Whye','Phoenix','Bukit Panjang','Petir','Pending','Bangkit','Fajar','Segar','Jelapang','Senja']}
 ];
 const mlActive=new Set(MLINES.map(l=>l.code));let mlMiss=null;
 const norm=x=>String(x).toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -651,8 +671,9 @@ function buildMlines(){
  const cnt={};MLINES.forEach(L=>L.st.forEach(n=>{if(idx[norm(n)])cnt[norm(n)]=(cnt[norm(n)]||0)+1}));
  const pts=[],term=[];
  MLINES.forEach(L=>{const ok=L.st.filter(n=>idx[norm(n)]);
-  ok.forEach((n,i)=>{const pr={code:L.code,color:L.color,name:n,x:cnt[norm(n)]>1?1:0};pts.push({type:'Feature',properties:pr,geometry:{type:'Point',coordinates:idx[norm(n)]}});
-   if(i===0||i===ok.length-1)term.push({type:'Feature',properties:{code:L.code,color:L.color,label:L.code+'  '+n},geometry:{type:'Point',coordinates:idx[norm(n)]}})})});
+  const loopL=ok.length>2&&ok[0]===ok[ok.length-1];
+  ok.forEach((n,i)=>{if(loopL&&i===ok.length-1)return;const pr={code:L.code,color:L.color,name:n,x:cnt[norm(n)]>1?1:0};pts.push({type:'Feature',properties:pr,geometry:{type:'Point',coordinates:idx[norm(n)]}});
+   if(!loopL&&(i===0||i===ok.length-1))term.push({type:'Feature',properties:{code:L.code,color:L.color,label:L.code+'  '+n},geometry:{type:'Point',coordinates:idx[norm(n)]}})})});
  const a=map.getSource('mrtstn'),b=map.getSource('mrtterm');
  if(a)a.setData({type:'FeatureCollection',features:pts});if(b)b.setData({type:'FeatureCollection',features:term});
 }
@@ -664,9 +685,11 @@ function applyMlFilter(){
 }
 function renderMlegend(){
  const box=$('mlegend');box.innerHTML='';
- MLINES.forEach(L=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(mlActive.has(L.code)));
-  b.innerHTML=`<i style="background:${L.color}"></i>${L.code} · ${esc(L.n[lang])}`;
-  b.onclick=()=>{mlActive.has(L.code)?mlActive.delete(L.code):mlActive.add(L.code);b.setAttribute('aria-pressed',String(mlActive.has(L.code)));applyMlFilter()};
+ const GN={SK:{th:'LRT เซ็งกัง',en:'Sengkang LRT'},PG:{th:'LRT พังโกล',en:'Punggol LRT'},BP:{th:'LRT บูกิตปันจัง',en:'Bukit Panjang LRT'}},seen={};
+ MLINES.forEach(L=>{const g=L.g||L.code;if(seen[g])return;seen[g]=1;const codes=MLINES.filter(x=>(x.g||x.code)===g).map(x=>x.code);
+  const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(codes.some(c=>mlActive.has(c))));
+  b.innerHTML=L.g?`<i style="background:${L.color}"></i>${esc(GN[g][lang])}`:`<i style="background:${L.color}"></i>${L.code} · ${esc(L.n[lang])}`;
+  b.onclick=()=>{const on=!codes.some(c=>mlActive.has(c));codes.forEach(c=>on?mlActive.add(c):mlActive.delete(c));b.setAttribute('aria-pressed',String(on));applyMlFilter()};
   box.appendChild(b)});
 }
 function applyMrt(){
@@ -854,6 +877,81 @@ function setView(v){
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 function svUrl(c,h){return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+c[1].toFixed(6)+','+c[0].toFixed(6)+(h!==undefined?'&heading='+Math.round((h+360)%360):'')}
 $('svBtn').onclick=()=>{if(path.length<2)return;const p=at(pos).c;window.open(svUrl(p,brg(p,at(pos+90).c)),'_blank','noopener')};
+/* ================= GPS ตำแหน่งของฉัน ================= */
+let gpsWatch=null,gpsMk=null,gpsPos=null,gpsFirst=true;
+function gpsStop(){if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;gpsPos=null;gpsMk&&gpsMk.remove();$('gpsBtn').setAttribute('aria-pressed','false');$('gpsInfo').hidden=true}
+function gpsStart(){
+ if(!('geolocation' in navigator)){toast(t('gpsNo'));return}
+ gpsFirst=true;$('gpsBtn').setAttribute('aria-pressed','true');$('gpsInfo').hidden=false;$('gpsInfo').textContent=t('gpsWait');
+ gpsWatch=navigator.geolocation.watchPosition(p=>{gpsPos={c:[p.coords.longitude,p.coords.latitude],acc:p.coords.accuracy};
+  if(!gpsMk){const e=document.createElement('div');e.className='gpsDot';gpsMk=new maplibregl.Marker({element:e})}
+  gpsMk.setLngLat(gpsPos.c).addTo(map);
+  if(gpsFirst){gpsFirst=false;map.easeTo({center:gpsPos.c,zoom:Math.max(map.getZoom(),15),duration:reduce?0:800})}
+  renderGps()},err=>{toast(t(err.code===1?'gpsDeny':'gpsNo'));gpsStop()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+$('gpsBtn').onclick=()=>gpsWatch===null?gpsStart():gpsStop();
+function renderGps(){
+ const box=$('gpsInfo');if(!gpsPos){return}
+ let bi=-1,bd=1e9;for(let i=0;i<path.length;i++){const d=hav(gpsPos.c,path[i].c);if(d<bd){bd=d;bi=i}}
+ const acc=`<br><small>${t('gpsAcc',{a:Math.round(gpsPos.acc)})}</small>`;
+ if(bi<0){box.innerHTML='📍 '+acc;return}
+ const tol=Math.max(60,Math.min(200,gpsPos.acc));
+ if(bd<=tol){const d=path[bi].d;if(!playing){pos=d;update(false)}
+  box.innerHTML=total-d<40?`<b>${t('gpsFinish')}</b>${acc}`:`<b>${t('gpsOn')}</b><br>${t('gpsDone',{a:km(d)})} · <b>${t('gpsLeft',{a:km(total-d)})}</b>${acc}`}
+ else{const st=path[0].c,u='https://www.google.com/maps/dir/?api=1&destination='+st[1].toFixed(6)+','+st[0].toFixed(6)+'&travelmode=walking';
+  box.innerHTML=`<b>${t('gpsOff',{a:bd<1000?Math.round(bd)+' m':km(bd)})}</b><br><a href="${u}" target="_blank" rel="noopener">${t('gpsToStart')}</a>${acc}`}
+}
+
+/* ================= สภาพอากาศ + ค่าฝุ่น + เวลาที่เหมาะ ================= */
+const WXT=[['Heavy Thundery Showers with Gusty Winds','ฝนฟ้าคะนองหนัก ลมกระโชก'],['Heavy Thundery Showers','ฝนฟ้าคะนองหนัก'],['Thundery Showers','ฝนฟ้าคะนอง'],['Heavy Showers','ฝนตกหนักเป็นช่วง'],['Heavy Rain','ฝนตกหนัก'],['Moderate Rain','ฝนปานกลาง'],['Light Showers','ฝนเล็กน้อยเป็นช่วง'],['Light Rain','ฝนเล็กน้อย'],['Passing Showers','ฝนผ่านเป็นช่วง'],['Showers','ฝนตกเป็นช่วง'],['Partly Cloudy','มีเมฆบางส่วน'],['Cloudy','มีเมฆมาก'],['Fair & Warm','แจ่มใส อากาศอุ่น'],['Fair','แจ่มใส'],['Hazy','มีหมอกควัน'],['Slightly Hazy','มีหมอกควันเล็กน้อย'],['Mist','มีหมอก'],['Windy','ลมแรง'],['Overcast','ครึ้มฟ้า']];
+const wxTh=x=>{if(lang!=='th'||!x)return x;const base=x.replace(/\s*\((Day|Night)\)/,'');const f=WXT.find(w=>w[0].toLowerCase()===base.toLowerCase())||WXT.find(w=>base.toLowerCase().includes(w[0].toLowerCase()));return f?f[1]:x};
+const PSIR={north:[103.82,1.41],south:[103.82,1.29],east:[103.94,1.35],west:[103.7,1.35],central:[103.82,1.35]};
+let wx=null,wxKey='',wxT=0;
+async function getJ(urls){for(const u of urls){try{const r=await fetch(u);if(r.ok)return await r.json()}catch(e){}}return null}
+function routeCentre(){if(!path.length)return[103.8198,1.3521];let x=0,y=0;path.forEach(p=>{x+=p.c[0];y+=p.c[1]});return[x/path.length,y/path.length]}
+async function loadWx(force){
+ const c=routeCentre(),key=c[0].toFixed(2)+c[1].toFixed(2);if(!force&&key===wxKey&&Date.now()-wxT<6e5){renderWx();return}
+ wxKey=key;wxT=Date.now();if(!wx)wx={load:true};renderWx();
+ const om=getJ(['https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(4)+'&longitude='+c[0].toFixed(4)+'&current=temperature_2m,apparent_temperature,relative_humidity_2m&hourly=apparent_temperature,uv_index,precipitation_probability&daily=sunrise,sunset,uv_index_max&timezone=Asia%2FSingapore&forecast_days=2']);
+ const fc=getJ(['https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast','https://api.data.gov.sg/v1/environment/2-hour-weather-forecast']);
+ const ps=getJ(['https://api-open.data.gov.sg/v2/real-time/api/psi','https://api.data.gov.sg/v1/environment/psi']);
+ const [o,f,p]=await Promise.all([om,fc,ps]);const r={c};
+ if(o&&o.current){r.temp=o.current.temperature_2m;r.feel=o.current.apparent_temperature;r.hum=o.current.relative_humidity_2m;r.hourly=o.hourly;r.daily=o.daily}
+ try{const d=f.data||f,meta=d.area_metadata||d.areaMetadata,it=(d.items||[])[0];let best=null,bd=1e9;
+  meta.forEach(m=>{const L=m.label_location||m.labelLocation,q=[+L.longitude,+L.latitude],dd=hav(c,q);if(dd<bd){bd=dd;best=m.name}});
+  const fz=it.forecasts.find(x=>x.area===best);if(fz){r.area=best;r.sky=typeof fz.forecast==='string'?fz.forecast:(fz.forecast&&(fz.forecast.text||fz.forecast.summary))||''}}catch(e){}
+ try{const d=p.data||p,it=(d.items||[])[0],rd=it.readings,ps24=rd.psi_twenty_four_hourly||rd.psiTwentyFourHourly;
+  let reg='central',bd=1e9;Object.entries(PSIR).forEach(([k,q])=>{const dd=hav(c,q);if(dd<bd){bd=dd;reg=k}});r.psi=ps24[reg];r.psiReg=reg}catch(e){}
+ wx=(r.temp===undefined&&r.sky===undefined&&r.psi===undefined)?{err:true}:r;renderWx();
+}
+const hhmm=s=>String(s).slice(11,16);
+function psiLvl(v){return v<=50?['psiG','#16a34a']:v<=100?['psiM','#2563eb']:v<=200?['psiU','#d97706']:v<=300?['psiV','#dc2626']:['psiH','#7f1d1d']}
+function bestTime(){
+ const h=wx&&wx.hourly;if(!h||!h.time)return null;const now=new Date(),nowS=now.toLocaleString('sv-SE',{timeZone:'Asia/Singapore'}).replace(' ','T').slice(0,13);
+ const ok=[];h.time.forEach((tm,i)=>{const hr=+tm.slice(11,13);if(tm.slice(0,13)<nowS||hr<5||hr>21)return;
+  if(h.apparent_temperature[i]<=31&&(h.uv_index[i]||0)<3&&(h.precipitation_probability[i]||0)<50)ok.push(tm)});
+ if(!ok.length)return null;const groups=[];ok.forEach(tm=>{const g=groups[groups.length-1];const prev=g&&g[g.length-1];
+  if(prev&&(new Date(tm)-new Date(prev))===36e5)g.push(tm);else groups.push([tm])});
+ const today=nowS.slice(0,10);return groups.slice(0,2).map(g=>(g[0].slice(0,10)!==today?t('tomorrow')+' ':'')+hhmm(g[0])+'–'+String(+g[g.length-1].slice(11,13)+1).padStart(2,'0')+':00').join(', ');
+}
+function renderWx(){
+ const b=$('wxCard');if(!wx||wx.load){b.innerHTML=`<h4>${t('wxH')}</h4><p class="hint" style="margin:0">${t('wxLoad')}</p>`;return}
+ if(wx.err){b.innerHTML=`<h4>${t('wxH')}</h4><p class="hint" style="margin:0">${t('wxErr')}</p>`;return}
+ const cell=(l,v)=>`<div>${l}<b>${v}</b></div>`,d=wx.daily,h=wx.hourly;let rain='—';
+ if(h&&h.time){const nowS=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Singapore'}).replace(' ','T').slice(0,13);const i=h.time.findIndex(x=>x.slice(0,13)===nowS);if(i>=0)rain=h.precipitation_probability[i]+'%'}
+ const pl=wx.psi!==undefined?psiLvl(wx.psi):null;
+ let g=cell(t('wxNow'),wx.temp!==undefined?Math.round(wx.temp)+'°C':'—')+cell(t('wxFeel'),wx.feel!==undefined?Math.round(wx.feel)+'°C':'—')+cell(t('wxHum'),wx.hum!==undefined?wx.hum+'%':'—')+cell(t('wxRain'),rain)
+  +`<div style="grid-column:1/-1">${t('wxSky')}${wx.area?' · '+esc(wx.area):''}<b>${esc(wxTh(wx.sky)||'—')}</b></div>`
+  +cell(t('wxPsi'),pl?wx.psi+`<span class="lvl" style="background:${pl[1]}">${t(pl[0])}</span>`:'—')+cell(t('wxUv'),d?Math.round(d.uv_index_max[0]):'—')
+  +`<div style="grid-column:1/-1">${t('wxSun')}<b>🌅 ${d?hhmm(d.sunrise[0]):'—'} · 🌇 ${d?hhmm(d.sunset[0]):'—'}</b></div>`;
+ const warn=[];if(/thunder/i.test(wx.sky||''))warn.push(t('wThunder'));if(wx.feel>=36)warn.push(t('wHeat',{a:Math.round(wx.feel)}));
+ if(wx.psi>100)warn.push(t('wPsi',{a:wx.psi}));if(d&&d.uv_index_max[0]>=8)warn.push(t('wUv'));
+ const bt=bestTime();let best=bt?t('wxBest',{a:bt}):t('wxNoBest');
+ const mins=total?Math.round(total/1000*(cur.kind==='ride'?3:6)):0;
+ if(mins>=60&&d){const sr=new Date(d.sunrise[0]+':00+08:00'),lim=new Date(sr.getTime()+3*36e5-mins*6e4);best+='<br>'+t('wxDur',{a:mins,b:String(lim.getHours()).padStart(2,'0')+':'+String(lim.getMinutes()).padStart(2,'0')})}
+ b.innerHTML=`<h4>${t('wxH')}<small>${t('wxSrc')}</small></h4><div class="g">${g}</div>${warn.map(w=>`<div class="warn">⚠️ ${w}</div>`).join('')}<div class="best">🕒 ${best}</div>`;
+}
+setInterval(()=>{if(!document.hidden)loadWx(true)},6e5);
 function renderFin(){
  const on=custom.done&&cur===custom;$('finCard').hidden=!on;if(!on)return;
  $('fDist').textContent=km(total);const mins=Math.round(total/1000*(custom.kind==='ride'?3:6));$('fTime').textContent=mins+' '+t('min');
