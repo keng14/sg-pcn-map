@@ -62,6 +62,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 #play{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:18px;flex:none}
 #prog{flex:1;min-width:0}#progInfo{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 #speed{height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 8px;flex:none}
+.sunrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:4px 0 8px;font-size:13px}.sunrow output{font-weight:600;color:var(--ink)}.sunrow input{grid-column:1}.sunrow .btn{grid-column:2;min-width:0;flex:none;min-height:40px;padding:0 14px}
 input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)}#prog input{height:28px}
 #tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
 #tabs button{border:0;background:transparent;min-height:50px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-bottom:3px solid transparent;padding:0 2px}
@@ -151,7 +152,7 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
 .zcard .btn{min-width:0;min-height:36px;font-size:12px;flex:none;padding:0 10px}
 .pin.ic{width:34px;height:34px;border-width:2.5px;overflow:visible;position:relative}.pin .pe{font-size:17px;line-height:1}.pin.ic b{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#111827;color:#fff;font:700 10px Inter,sans-serif;display:grid;place-items:center;border:1.5px solid #fff}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--orange);border:3px solid #fff;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
-.me{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 6px rgba(15,118,110,.28)}
+.me{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 0 6px rgba(15,118,110,.25),0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;font-size:20px;line-height:1;pointer-events:none}
 
 /* ===== กล่องถาม / ข้อความ ===== */
 #dlg{position:fixed;inset:0;z-index:30;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -256,7 +257,9 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
     <div class="svcLg" id="svcLg1"></div>
     <div class="row"><span>🎨 <span data-i="zonesL"></span></span><button id="swZones" class="switch" role="switch" aria-checked="true" data-ia="zonesL"></button></div>
     <div class="row"><span>🏷️ <span data-i="labels"></span></span><button id="swLabels" class="switch" role="switch" aria-checked="true" data-ia="labels"></button></div>
-    <div class="row"><span>🏙️ <span data-i="b3d"></span></span><button id="swB3d" class="switch" role="switch" aria-checked="true" data-ia="b3d"></button></div></div>
+    <div class="row"><span>🏙️ <span data-i="b3d"></span></span><button id="swB3d" class="switch" role="switch" aria-checked="true" data-ia="b3d"></button></div>
+    <div class="row"><span>🌤️ <span data-i="sunShadow"></span></span><button id="swSun" class="switch" role="switch" aria-checked="true" data-ia="sunShadow"></button></div>
+    <div class="sunrow"><label for="sunT" data-i="sunTime"></label><output id="sunO" for="sunT"></output><input id="sunT" type="range" min="6" max="19" step="0.25" value="16"><button id="sunNow" class="btn" type="button" data-i="sunNow"></button></div></div>
    <div class="sec"><p class="h" data-i="transitH"></p>
     <div class="row"><span data-i="mrt"></span><button id="swMrt" class="switch" role="switch" aria-checked="true" data-ia="mrt"></button></div>
     <div class="row"><span>🚇 <span data-i="mline"></span><small id="stMline"></small></span><button id="swMline" class="switch" role="switch" aria-checked="true" data-ia="mline"></button></div>
@@ -307,6 +310,8 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  <div class="row"><span>🚉 <span data-i="mrt"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="mrt" data-ia="mrt"></button></div>
  <div class="row"><span>🚇 <span data-i="mline"></span></span><button class="switch" role="switch" aria-checked="true" data-layer="mline" data-ia="mline"></button></div>
  <div class="row"><span>🟢 PCN</span><button class="switch" role="switch" aria-checked="false" data-layer="pcn"></button></div>
+ <div class="row"><span>🏃 <span data-i="rtRun"></span></span><button class="switch" role="switch" aria-checked="false" data-layer="rtrun" data-ia="rtRun"></button></div>
+ <div class="row"><span>🚲 <span data-i="rtRide"></span></span><button class="switch" role="switch" aria-checked="false" data-layer="rtride" data-ia="rtRide"></button></div>
  <div class="row"><span>🍜 <span data-i="hawker"></span></span><button class="switch" role="switch" aria-checked="false" data-layer="hawker" data-ia="hawker"></button></div>
  <div class="row"><span>🏟️ ActiveSG</span><button class="switch" role="switch" aria-checked="false" data-layer="sport"></button></div>
  <div class="row"><span>🌳 NParks</span><button class="switch" role="switch" aria-checked="false" data-layer="parks"></button></div>
@@ -349,7 +354,7 @@ th:{howTitle:'วิธีใช้ (3 ขั้นตอน)',howSub:'ใช้
  hintIdle:'กด "เริ่มวาด" แล้วแตะแผนที่ตามลำดับที่จะวิ่งหรือปั่น เสร็จแล้วกด "จบเส้นทาง"',hintNeed2:'ต้องมีอย่างน้อย 2 จุด (ตอนนี้ {a} จุด)',hintDrawing:'เพิ่มแล้ว {a} จุด · แตะต่อได้เลย หรือกด "จบเส้นทาง"',
  hintDone:'เส้นทางเสร็จแล้ว กดเล่นเพื่อพรีวิว หรือดาวน์โหลด GPX',
  kindH:'ประเภทกิจกรรม',saveH:'บันทึก',gpx:'ดาวน์โหลด GPX',clear:'ล้างเส้นทาง',photoHint:'กดจุดในแท็บ "จุดแวะ" เพื่อใส่รูปของคุณเองได้',
- finQ:'เส้นทางนี้เป็นแบบไหน?',hawker:'ศูนย์อาหาร Hawker',hawkNear:'ใกล้จุดจบ',hawkStalls:'{a} ร้าน',hawkNav:'นำทาง',hawkAlong:'ศูนย์อาหารห่างจากเส้นไม่เกิน 400 ม. {a} แห่ง',hawkNone:'ไม่มีศูนย์อาหารใกล้จุดจบในระยะ 2 กม.',snapOk:'✓ ปรับตามถนน/ทางเดิน/PCN จริงแล้ว (OpenStreetMap)',snapBusy:'กำลังปรับเส้นให้ตรงถนนจริง…',snapFail:'เส้นแบบประมาณ (ยังปรับตามถนนจริงไม่ได้ ลองรีเฟรชเมื่อออนไลน์)',snapDone:'ปรับเส้นตามถนนจริงแล้ว: {a} กม.',snapRetry:'ปรับอีกครั้ง',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',loopOpt:'วงรอบ (Loop) · วนกลับจุดเริ่มต้น',finH:'สรุปเส้นทางที่สร้าง',stopStart:'จุดเริ่มต้น',stopFinish:'จุดสิ้นสุด',elevH:'ความสูงตามระยะทาง',svcL:'จุดบริการ (ห้องน้ำ น้ำดื่ม ที่พัก ร้านสะดวกซื้อ)',svcWc:'ห้องน้ำ',svcWater:'น้ำดื่ม',svcShelter:'ที่พัก/ศาลา',svcShop:'ร้านสะดวกซื้อ',svcLoad:'กำลังโหลดจุดบริการ…',svcErr:'โหลดจุดบริการไม่ได้ (ต้องออนไลน์)',svcNone:'ไม่พบจุดบริการใกล้เส้นทางนี้ในข้อมูล OpenStreetMap',svcNear:'จุดบริการใกล้เส้นทาง (ภายใน 300 ม.)',svcCredit:'ข้อมูล © ผู้ร่วมสร้าง OpenStreetMap อาจไม่ครบทุกจุด',steep:'ชัน',impGpx:'นำเข้า GPX',shareL:'แชร์ลิงก์',impOk:'นำเข้าแล้ว · {a}',impBad:'อ่านไฟล์ GPX ไม่ได้ หรือไม่มีเส้นทางในไฟล์',impBig:'ไฟล์ใหญ่เกิน 5 MB',shCopied:'คัดลอกลิงก์แล้ว วางส่งใน LINE/WhatsApp ได้เลย',shLong:'ลิงก์ยาวมาก บางแอปแชทอาจตัด ลองลดจุดหรือแชร์เป็นไฟล์ GPX',shNone:'ยังไม่มีเส้นทางให้แชร์ ลองวาดหรือนำเข้า GPX ก่อน',shLoaded:'เปิดเส้นทางจากลิงก์แชร์แล้ว',shBad:'เปิดลิงก์แชร์ไม่ได้ (ลิงก์อาจถูกตัด)',shTitle:'เส้นทางวิ่ง/ปั่นสิงคโปร์',curRt:'เส้นทางที่เลือก',gpsL:'ตำแหน่งของฉัน',gpsOn:'คุณอยู่บนเส้นทาง',gpsDone:'ผ่านไป {a}',gpsLeft:'เหลือ {a}',gpsOff:'ห่างจากเส้นทาง {a}',gpsToStart:'นำทางไปจุดเริ่มต้น ↗',gpsAcc:'ความแม่นยำ ±{a} ม.',gpsDeny:'ไม่ได้รับสิทธิ์ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในเบราว์เซอร์แล้วลองใหม่',gpsNo:'อุปกรณ์นี้หาตำแหน่งไม่ได้',gpsWait:'กำลังหาตำแหน่ง…',gpsFinish:'ถึงจุดหมายแล้ว 🎉',wxH:'อากาศตอนนี้',wxNow:'อุณหภูมิ',wxFeel:'รู้สึกเหมือน',wxHum:'ความชื้น',wxSky:'ท้องฟ้า (2 ชม.)',wxPsi:'ค่าฝุ่น PSI 24 ชม.',wxUv:'UV สูงสุดวันนี้',wxSun:'พระอาทิตย์ขึ้น/ตก',wxRain:'โอกาสฝน (ชม.นี้)',wxLoad:'กำลังโหลดข้อมูลอากาศ…',wxErr:'โหลดข้อมูลอากาศไม่ได้ (ต้องออนไลน์)',wxSrc:'NEA · Open-Meteo',wxBest:'ช่วงเวลาที่เหมาะ: {a}',wxNoBest:'วันนี้ร้อนทั้งวัน เลือกเช้ามืดและพกน้ำ',wxDur:'ใช้เวลาประมาณ {a} นาที ควรเริ่มก่อน {b} เพื่อจบก่อนแดดแรง',wThunder:'มีฝนฟ้าคะนอง เลี่ยงที่โล่ง ริมทะเล และทางในป่าสูง',wHeat:'อากาศร้อนมาก (รู้สึก {a}°) ลดความเร็ว ดื่มน้ำบ่อย และพักในร่ม',wPsi:'ค่าฝุ่นไม่ดีต่อสุขภาพ (PSI {a}) ควรลดการออกกำลังกายกลางแจ้ง',wUv:'UV สูงมากช่วงกลางวัน ใส่หมวกและครีมกันแดด',psiG:'ดี',psiM:'ปานกลาง',psiU:'ไม่ดีต่อสุขภาพ',psiV:'แย่มาก',psiH:'อันตราย',tomorrow:'พรุ่งนี้',vOver:'ภาพรวม',vChase:'ตามหลัง',vEye:'มุมสายตา',vSv:'Street View',viewH:'มุมกล้อง',sumStops:'{a} จุดแวะ',sumKindRun:'วิ่ง',sumKindRide:'ปั่น',sumLoop:'วงรอบ',sDist:'ระยะทาง',sTime:'เวลาโดยประมาณ',sAsc:'ความสูงสะสมขึ้น',sDesc:'ลง',styleRt:'สีและขอบของเส้นทาง',bWhite:'ขอบขาว',bDark:'ขอบเข้ม',bNone:'ไม่มีขอบ',fWait:'กำลังประมาณความสูง…',fNA:'ประมาณความสูงไม่ได้ (ต้องออนไลน์)',fEst:'ประมาณจากข้อมูลความสูงของแผนที่ อาจคลาดเคลื่อนราว ±10 ม.',
+ finQ:'เส้นทางนี้เป็นแบบไหน?',hawker:'ศูนย์อาหาร Hawker',sunShadow:'เงาอาคารตามแสงแดด',sunTime:'เวลาแสงแดด',sunNow:'ตอนนี้',sunNight:'กลางคืน',rtRun:'เส้นทางวิ่งแนะนำ',rtRide:'เส้นทางปั่นแนะนำ',hawkNear:'ใกล้จุดจบ',hawkStalls:'{a} ร้าน',hawkNav:'นำทาง',hawkAlong:'ศูนย์อาหารห่างจากเส้นไม่เกิน 400 ม. {a} แห่ง',hawkNone:'ไม่มีศูนย์อาหารใกล้จุดจบในระยะ 2 กม.',snapOk:'✓ ปรับตามถนน/ทางเดิน/PCN จริงแล้ว (OpenStreetMap)',snapBusy:'กำลังปรับเส้นให้ตรงถนนจริง…',snapFail:'เส้นแบบประมาณ (ยังปรับตามถนนจริงไม่ได้ ลองรีเฟรชเมื่อออนไลน์)',snapDone:'ปรับเส้นตามถนนจริงแล้ว: {a} กม.',snapRetry:'ปรับอีกครั้ง',finP:'เลือกรูปแบบการเดินทางของเส้นทางที่สร้าง',oneWay:'ทางเดียว (One-way)',roundTrip:'ไป-กลับ (Round trip) · กลับทางเดิม',loopOpt:'วงรอบ (Loop) · วนกลับจุดเริ่มต้น',finH:'สรุปเส้นทางที่สร้าง',stopStart:'จุดเริ่มต้น',stopFinish:'จุดสิ้นสุด',elevH:'ความสูงตามระยะทาง',svcL:'จุดบริการ (ห้องน้ำ น้ำดื่ม ที่พัก ร้านสะดวกซื้อ)',svcWc:'ห้องน้ำ',svcWater:'น้ำดื่ม',svcShelter:'ที่พัก/ศาลา',svcShop:'ร้านสะดวกซื้อ',svcLoad:'กำลังโหลดจุดบริการ…',svcErr:'โหลดจุดบริการไม่ได้ (ต้องออนไลน์)',svcNone:'ไม่พบจุดบริการใกล้เส้นทางนี้ในข้อมูล OpenStreetMap',svcNear:'จุดบริการใกล้เส้นทาง (ภายใน 300 ม.)',svcCredit:'ข้อมูล © ผู้ร่วมสร้าง OpenStreetMap อาจไม่ครบทุกจุด',steep:'ชัน',impGpx:'นำเข้า GPX',shareL:'แชร์ลิงก์',impOk:'นำเข้าแล้ว · {a}',impBad:'อ่านไฟล์ GPX ไม่ได้ หรือไม่มีเส้นทางในไฟล์',impBig:'ไฟล์ใหญ่เกิน 5 MB',shCopied:'คัดลอกลิงก์แล้ว วางส่งใน LINE/WhatsApp ได้เลย',shLong:'ลิงก์ยาวมาก บางแอปแชทอาจตัด ลองลดจุดหรือแชร์เป็นไฟล์ GPX',shNone:'ยังไม่มีเส้นทางให้แชร์ ลองวาดหรือนำเข้า GPX ก่อน',shLoaded:'เปิดเส้นทางจากลิงก์แชร์แล้ว',shBad:'เปิดลิงก์แชร์ไม่ได้ (ลิงก์อาจถูกตัด)',shTitle:'เส้นทางวิ่ง/ปั่นสิงคโปร์',curRt:'เส้นทางที่เลือก',gpsL:'ตำแหน่งของฉัน',gpsOn:'คุณอยู่บนเส้นทาง',gpsDone:'ผ่านไป {a}',gpsLeft:'เหลือ {a}',gpsOff:'ห่างจากเส้นทาง {a}',gpsToStart:'นำทางไปจุดเริ่มต้น ↗',gpsAcc:'ความแม่นยำ ±{a} ม.',gpsDeny:'ไม่ได้รับสิทธิ์ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในเบราว์เซอร์แล้วลองใหม่',gpsNo:'อุปกรณ์นี้หาตำแหน่งไม่ได้',gpsWait:'กำลังหาตำแหน่ง…',gpsFinish:'ถึงจุดหมายแล้ว 🎉',wxH:'อากาศตอนนี้',wxNow:'อุณหภูมิ',wxFeel:'รู้สึกเหมือน',wxHum:'ความชื้น',wxSky:'ท้องฟ้า (2 ชม.)',wxPsi:'ค่าฝุ่น PSI 24 ชม.',wxUv:'UV สูงสุดวันนี้',wxSun:'พระอาทิตย์ขึ้น/ตก',wxRain:'โอกาสฝน (ชม.นี้)',wxLoad:'กำลังโหลดข้อมูลอากาศ…',wxErr:'โหลดข้อมูลอากาศไม่ได้ (ต้องออนไลน์)',wxSrc:'NEA · Open-Meteo',wxBest:'ช่วงเวลาที่เหมาะ: {a}',wxNoBest:'วันนี้ร้อนทั้งวัน เลือกเช้ามืดและพกน้ำ',wxDur:'ใช้เวลาประมาณ {a} นาที ควรเริ่มก่อน {b} เพื่อจบก่อนแดดแรง',wThunder:'มีฝนฟ้าคะนอง เลี่ยงที่โล่ง ริมทะเล และทางในป่าสูง',wHeat:'อากาศร้อนมาก (รู้สึก {a}°) ลดความเร็ว ดื่มน้ำบ่อย และพักในร่ม',wPsi:'ค่าฝุ่นไม่ดีต่อสุขภาพ (PSI {a}) ควรลดการออกกำลังกายกลางแจ้ง',wUv:'UV สูงมากช่วงกลางวัน ใส่หมวกและครีมกันแดด',psiG:'ดี',psiM:'ปานกลาง',psiU:'ไม่ดีต่อสุขภาพ',psiV:'แย่มาก',psiH:'อันตราย',tomorrow:'พรุ่งนี้',vOver:'ภาพรวม',vChase:'ตามหลัง',vEye:'มุมสายตา',vSv:'Street View',viewH:'มุมกล้อง',sumStops:'{a} จุดแวะ',sumKindRun:'วิ่ง',sumKindRide:'ปั่น',sumLoop:'วงรอบ',sDist:'ระยะทาง',sTime:'เวลาโดยประมาณ',sAsc:'ความสูงสะสมขึ้น',sDesc:'ลง',styleRt:'สีและขอบของเส้นทาง',bWhite:'ขอบขาว',bDark:'ขอบเข้ม',bNone:'ไม่มีขอบ',fWait:'กำลังประมาณความสูง…',fNA:'ประมาณความสูงไม่ได้ (ต้องออนไลน์)',fEst:'ประมาณจากข้อมูลความสูงของแผนที่ อาจคลาดเคลื่อนราว ±10 ม.',
  doneToast:'บันทึกเส้นทางแล้ว · {a}',
  stopOf:'จุดที่ {a} / {b}',addPhoto:'เพิ่มรูปของฉัน',myPoint:'จุดที่คุณเพิ่มเอง',stopN:'จุดที่ {a}',
  nearest:'MRT ใกล้สุด: <b>{a}</b> ราว {b} ม. (เดิน ~{c} นาที)',go:'ดูสายรถเมล์/MRT ไปจุดนี้ ↗',
@@ -374,7 +379,7 @@ en:{howTitle:'How to use (3 steps)',howSub:'Takes less than a minute',
  hintIdle:'Press "Start drawing", then tap the map in the order you will run or ride. Press "Finish route" when done.',hintNeed2:'Need at least 2 points (now {a})',hintDrawing:'{a} points added · keep tapping, or press "Finish route"',
  hintDone:'Route saved. Press Play to preview, or download the GPX.',
  kindH:'Activity',saveH:'Save',gpx:'Download GPX',clear:'Clear route',photoHint:'Tap a stop in the "Stops" tab to add your own photo.',
- finQ:'What kind of route is this?',hawker:'Hawker centres',hawkNear:'Near the finish',hawkStalls:'{a} stalls',hawkNav:'Directions',hawkAlong:'{a} hawker centres within 400 m of the route',hawkNone:'No hawker centre within 2 km of the finish',snapOk:'✓ Snapped to real roads, paths and PCN (OpenStreetMap)',snapBusy:'Snapping the line to real roads…',snapFail:'Approximate line (could not snap to real roads; refresh when online)',snapDone:'Snapped to real roads: {a} km',snapRetry:'Snap again',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',loopOpt:'Loop · circle back to the start',finH:'Route summary',stopStart:'Start',stopFinish:'Finish',elevH:'Elevation profile',svcL:'Services (toilets, water, shelter, shops)',svcWc:'Toilets',svcWater:'Drinking water',svcShelter:'Shelter',svcShop:'Convenience stores',svcLoad:'Loading services…',svcErr:'Could not load services (needs internet)',svcNone:'No services found near this route in OpenStreetMap',svcNear:'Services near the route (within 300 m)',svcCredit:'Data © OpenStreetMap contributors; may be incomplete',steep:'steep',impGpx:'Import GPX',shareL:'Share link',impOk:'Imported · {a}',impBad:'Could not read this GPX file, or it has no track',impBig:'File is larger than 5 MB',shCopied:'Link copied. Paste it into LINE/WhatsApp.',shLong:'Very long link. Some chat apps may cut it. Try fewer points or share a GPX file.',shNone:'No route to share yet. Draw one or import a GPX first.',shLoaded:'Opened the shared route',shBad:'Could not open this shared link (it may be truncated)',shTitle:'Singapore run and ride route',curRt:'Selected route',gpsL:'My location',gpsOn:'You are on the route',gpsDone:'{a} done',gpsLeft:'{a} to go',gpsOff:'{a} from the route',gpsToStart:'Directions to the start ↗',gpsAcc:'Accuracy ±{a} m',gpsDeny:'Location permission denied. Allow location in your browser and try again.',gpsNo:'This device cannot find your location',gpsWait:'Finding your location…',gpsFinish:'You have arrived 🎉',wxH:'Weather now',wxNow:'Temperature',wxFeel:'Feels like',wxHum:'Humidity',wxSky:'Sky (next 2 h)',wxPsi:'24-h PSI (haze)',wxUv:'Max UV today',wxSun:'Sunrise / sunset',wxRain:'Rain chance (this hour)',wxLoad:'Loading weather…',wxErr:'Could not load weather (needs internet)',wxSrc:'NEA · Open-Meteo',wxBest:'Best time: {a}',wxNoBest:'Hot all day. Go at dawn and carry water.',wxDur:'Takes about {a} min. Start before {b} to finish before the sun gets strong.',wThunder:'Thundery showers expected. Avoid open fields, the seafront and exposed trails.',wHeat:'Very hot (feels like {a}°). Slow down, drink often and rest in the shade.',wPsi:'Unhealthy haze (PSI {a}). Reduce outdoor exercise.',wUv:'Very high UV around midday. Wear a cap and sunscreen.',psiG:'Good',psiM:'Moderate',psiU:'Unhealthy',psiV:'Very unhealthy',psiH:'Hazardous',tomorrow:'tomorrow',vOver:'Overview',vChase:'Chase',vEye:'Eye-level',vSv:'Street View',viewH:'Camera view',sumStops:'{a} stops',sumKindRun:'Run',sumKindRide:'Ride',sumLoop:'Loop',sDist:'Distance',sTime:'Estimated time',sAsc:'Ascent',sDesc:'Descent',styleRt:'Route colour and border',bWhite:'White border',bDark:'Dark border',bNone:'No border',fWait:'Estimating elevation…',fNA:'Elevation unavailable (needs internet)',fEst:'Estimated from map elevation data; may be off by about ±10 m.',
+ finQ:'What kind of route is this?',hawker:'Hawker centres',sunShadow:'Building shadows from sun',sunTime:'Sun time',sunNow:'Now',sunNight:'Night',rtRun:'Recommended run routes',rtRide:'Recommended ride routes',hawkNear:'Near the finish',hawkStalls:'{a} stalls',hawkNav:'Directions',hawkAlong:'{a} hawker centres within 400 m of the route',hawkNone:'No hawker centre within 2 km of the finish',snapOk:'✓ Snapped to real roads, paths and PCN (OpenStreetMap)',snapBusy:'Snapping the line to real roads…',snapFail:'Approximate line (could not snap to real roads; refresh when online)',snapDone:'Snapped to real roads: {a} km',snapRetry:'Snap again',finP:'Choose how the route you drew is travelled',oneWay:'One-way',roundTrip:'Round trip · return the same way',loopOpt:'Loop · circle back to the start',finH:'Route summary',stopStart:'Start',stopFinish:'Finish',elevH:'Elevation profile',svcL:'Services (toilets, water, shelter, shops)',svcWc:'Toilets',svcWater:'Drinking water',svcShelter:'Shelter',svcShop:'Convenience stores',svcLoad:'Loading services…',svcErr:'Could not load services (needs internet)',svcNone:'No services found near this route in OpenStreetMap',svcNear:'Services near the route (within 300 m)',svcCredit:'Data © OpenStreetMap contributors; may be incomplete',steep:'steep',impGpx:'Import GPX',shareL:'Share link',impOk:'Imported · {a}',impBad:'Could not read this GPX file, or it has no track',impBig:'File is larger than 5 MB',shCopied:'Link copied. Paste it into LINE/WhatsApp.',shLong:'Very long link. Some chat apps may cut it. Try fewer points or share a GPX file.',shNone:'No route to share yet. Draw one or import a GPX first.',shLoaded:'Opened the shared route',shBad:'Could not open this shared link (it may be truncated)',shTitle:'Singapore run and ride route',curRt:'Selected route',gpsL:'My location',gpsOn:'You are on the route',gpsDone:'{a} done',gpsLeft:'{a} to go',gpsOff:'{a} from the route',gpsToStart:'Directions to the start ↗',gpsAcc:'Accuracy ±{a} m',gpsDeny:'Location permission denied. Allow location in your browser and try again.',gpsNo:'This device cannot find your location',gpsWait:'Finding your location…',gpsFinish:'You have arrived 🎉',wxH:'Weather now',wxNow:'Temperature',wxFeel:'Feels like',wxHum:'Humidity',wxSky:'Sky (next 2 h)',wxPsi:'24-h PSI (haze)',wxUv:'Max UV today',wxSun:'Sunrise / sunset',wxRain:'Rain chance (this hour)',wxLoad:'Loading weather…',wxErr:'Could not load weather (needs internet)',wxSrc:'NEA · Open-Meteo',wxBest:'Best time: {a}',wxNoBest:'Hot all day. Go at dawn and carry water.',wxDur:'Takes about {a} min. Start before {b} to finish before the sun gets strong.',wThunder:'Thundery showers expected. Avoid open fields, the seafront and exposed trails.',wHeat:'Very hot (feels like {a}°). Slow down, drink often and rest in the shade.',wPsi:'Unhealthy haze (PSI {a}). Reduce outdoor exercise.',wUv:'Very high UV around midday. Wear a cap and sunscreen.',psiG:'Good',psiM:'Moderate',psiU:'Unhealthy',psiV:'Very unhealthy',psiH:'Hazardous',tomorrow:'tomorrow',vOver:'Overview',vChase:'Chase',vEye:'Eye-level',vSv:'Street View',viewH:'Camera view',sumStops:'{a} stops',sumKindRun:'Run',sumKindRide:'Ride',sumLoop:'Loop',sDist:'Distance',sTime:'Estimated time',sAsc:'Ascent',sDesc:'Descent',styleRt:'Route colour and border',bWhite:'White border',bDark:'Dark border',bNone:'No border',fWait:'Estimating elevation…',fNA:'Elevation unavailable (needs internet)',fEst:'Estimated from map elevation data; may be off by about ±10 m.',
  doneToast:'Route saved · {a}',
  stopOf:'Stop {a} / {b}',addPhoto:'Add my photo',myPoint:'A point you added',stopN:'Stop {a}',
  nearest:'Nearest MRT: <b>{a}</b>, about {b} m ({c} min walk)',go:'See bus/MRT options to here ↗',
@@ -411,12 +416,12 @@ function setLang(l){lang=l;store.set('lang',l);applyLang()}
 
 /* ================= ข้อมูลเส้นทาง ================= */
 const ROUTES=[
- {id:'marina',name:'Marina Bay Loop',sub:{th:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (1 รอบอ่าว)',en:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (one bay loop)'},kind:'run',color:'#EA580C',path:[[103.8545,1.2868],[103.8548,1.281],[103.8588,1.2815],[103.861,1.2845],[103.8603,1.2879],[103.8585,1.2896],[103.8553,1.2899],[103.8545,1.2882],[103.8545,1.2868]],pts:[
+ {id:'marina',name:'Marina Bay Loop',sub:{th:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (1 รอบอ่าว)',en:'Merlion → Marina Bay Sands → Helix → Esplanade → Merlion (one bay loop)'},kind:'run',color:'#EA580C',path:[[103.8547,1.28631],[103.85459,1.28586],[103.85433,1.28544],[103.85354,1.2848],[103.8533,1.28444],[103.85308,1.28421],[103.85277,1.28333],[103.85248,1.28274],[103.85241,1.28252],[103.85249,1.2823],[103.85268,1.28213],[103.85305,1.2819],[103.85336,1.2818],[103.85383,1.28148],[103.85411,1.28097],[103.85427,1.28077],[103.85468,1.28059],[103.85497,1.28059],[103.85506,1.2805],[103.85546,1.28099],[103.85578,1.28129],[103.85607,1.28147],[103.85643,1.28187],[103.8583,1.28324],[103.85899,1.28403],[103.8601,1.28487],[103.86026,1.28505],[103.86048,1.28541],[103.86053,1.28543],[103.86113,1.28511],[103.86111,1.28512],[103.86107,1.28803],[103.86092,1.28811],[103.86071,1.28814],[103.86012,1.28819],[103.85929,1.28835],[103.85838,1.2884],[103.85812,1.28847],[103.85807,1.28845],[103.85808,1.28831],[103.85803,1.28804],[103.85797,1.28796],[103.85787,1.28792],[103.85678,1.28796],[103.8563,1.28803],[103.85538,1.28804],[103.85517,1.2879],[103.85479,1.28726],[103.85472,1.28696],[103.8547,1.28631]],pts:[
   {n:"Merlion Park",pi:0,ty:'bay',photo:'img/merlion.jpg',full:'img/merlion-full.jpg',d:{th:"จุดเริ่มต้นวงรอบอ่าว ถ่ายรูปกับสิงโตพ่นน้ำ แล้ววิ่งเลียบริมน้ำฝั่งใต้",en:"Start of the bay loop. Photo with the Merlion, then run the south waterfront"}},
-  {n:"Marina Bay Sands",pi:3,ty:'bay',photo:'img/mbs.jpg',full:'img/mbs-full.jpg',d:{th:"โรงแรมสามหอคู่สกายพาร์ค ผ่านทางเดินริมอ่าวและสะพาน Bayfront",en:"The three-tower hotel with SkyPark, reached via the waterfront promenade and Bayfront Bridge"}},
-  {n:"Helix Bridge",pi:4,ty:'bridge',photo:'img/helix.jpg',full:'img/helix-full.jpg',d:{th:"สะพานเกลียวคู่ ข้ามฝั่งไปทางศูนย์ศิลปะ",en:"The double-helix bridge that carries you across toward the arts centre"}},
-  {n:"Esplanade",pi:6,ty:'bay',photo:'img/esplanade.jpg',full:'img/esplanade-full.jpg',d:{th:"ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น",en:"The durian-shaped arts centre with a shaded waterfront walkway"}},
-  {n:"Merlion Park (จบ / Finish)",pi:8,ty:'bay',photo:'img/merlion-end.jpg',full:'img/merlion-end-full.jpg',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 รอบอ่าว",en:"Back at the start: one full loop of the bay"}}]},
+  {n:"Marina Bay Sands",pi:29,ty:'bay',photo:'img/mbs.jpg',full:'img/mbs-full.jpg',d:{th:"โรงแรมสามหอคู่สกายพาร์ค ผ่านทางเดินริมอ่าวและสะพาน Bayfront",en:"The three-tower hotel with SkyPark, reached via the waterfront promenade and Bayfront Bridge"}},
+  {n:"Helix Bridge",pi:34,ty:'bridge',photo:'img/helix.jpg',full:'img/helix-full.jpg',d:{th:"สะพานเกลียวคู่ ข้ามฝั่งไปทางศูนย์ศิลปะ",en:"The double-helix bridge that carries you across toward the arts centre"}},
+  {n:"Esplanade",pi:45,ty:'bay',photo:'img/esplanade.jpg',full:'img/esplanade-full.jpg',d:{th:"ศูนย์ศิลปะหลังคาทรงทุเรียน มีทางเดินริมน้ำร่มรื่น",en:"The durian-shaped arts centre with a shaded waterfront walkway"}},
+  {n:"Merlion Park (จบ / Finish)",pi:49,ty:'bay',photo:'img/merlion-end.jpg',full:'img/merlion-end-full.jpg',d:{th:"กลับถึงจุดเริ่มต้น ครบ 1 รอบอ่าว",en:"Back at the start: one full loop of the bay"}}]},
  {id:'macritchie',name:'MacRitchie Loop',sub:{th:'วิ่งเทรลรอบอ่างเก็บน้ำ MacRitchie (~10 กม.)',en:'MacRitchie reservoir trail run (~10 km)'},kind:'run',color:'#0F766E',path:[[103.835,1.3425],[103.8336,1.3448],[103.83508,1.34574],[103.83314,1.3477],[103.83043,1.35034],[103.82856,1.35201],[103.82801,1.3509],[103.82678,1.35286],[103.82475,1.35324],[103.81958,1.35256],[103.817,1.35482],[103.81712,1.35738],[103.81526,1.35729],[103.81513,1.35614],[103.81238,1.3555],[103.81098,1.35559],[103.81124,1.35384],[103.81285,1.35184],[103.81391,1.35154],[103.81357,1.34996],[103.81467,1.34838],[103.81475,1.34655],[103.81323,1.3471],[103.81145,1.34855],[103.81026,1.34936],[103.81026,1.34791],[103.81158,1.34693],[103.81191,1.346],[103.81174,1.34553],[103.81196,1.34467],[103.81327,1.34455],[103.81407,1.34416],[103.81374,1.34322],[103.81369,1.34126],[103.81403,1.34058],[103.81535,1.33981],[103.81632,1.33845],[103.81878,1.34126],[103.81928,1.34233],[103.81979,1.34314],[103.82132,1.34369],[103.8225,1.34297],[103.82382,1.34386],[103.82848,1.3416],[103.83377,1.34331],[103.835,1.3425]],pts:[
   {n:"MacRitchie Reservoir Park",pi:0,ty:'park',d:{th:"จุดเริ่มต้นที่ถนน Lornie มีห้องน้ำ ที่จอดรถ และป้ายแผนที่เทรล",en:"Start on Lornie Road with toilets, parking and trail maps"}},
   {n:"Venus Drive (ทางเหนือ)",pi:11,ty:'park',d:{th:"ทางวิ่งในป่าฝั่งเหนือ ร่มและเงียบ",en:"A shaded, quiet forest path on the north side"}},
@@ -484,11 +489,13 @@ function add3D(){
  const paint={'fill-extrusion-color':BCOL,'fill-extrusion-height':H,'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-vertical-gradient':false,'fill-extrusion-opacity':1};
  map.addLayer({id:'b3d',type:'fill-extrusion',source:vsrc,'source-layer':'building',minzoom:14,filter:['>=',H,20],paint},sym?sym.id:undefined);
  map.addLayer({id:'b3d-low',type:'fill-extrusion',source:vsrc,'source-layer':'building',minzoom:16,filter:['<',H,20],paint},sym?sym.id:undefined);
+[['sh-lo',['<',H,20],16],['sh-mid',['all',['>=',H,20],['<',H,60]],14],['sh-hi',['>=',H,60],14]].forEach(([id,f,mz])=>map.addLayer({id,type:'fill',source:vsrc,'source-layer':'building',minzoom:mz,filter:f,layout:{visibility:'none'},paint:{'fill-color':'#0b1220','fill-opacity':.24,'fill-translate-anchor':'map'}},'b3d'));
  map.addLayer({id:'bus-stop',type:'circle',source:vsrc,'source-layer':'poi',minzoom:15,layout:{visibility:'none'},filter:['==',['get','class'],'bus'],paint:{'circle-radius':5,'circle-color':'#2563eb','circle-stroke-color':'#fff','circle-stroke-width':2}});
 }
 function applyB(){
  if(!map.getLayer('b3d'))return;const on=LS.b3d;
  map.setLayoutProperty('b3d','visibility',on?'visible':'none');
+ const shOn=on&&!lite&&sunS.on&&sunS.day&&mode==='3d';['sh-lo','sh-mid','sh-hi'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',shOn?'visible':'none'));
  map.setLayoutProperty('b3d-low','visibility',on&&!lite?'visible':'none');
 }
 let pitchV=62;
@@ -533,6 +540,7 @@ function setRoute(r,fit=true){
   map.setPaintProperty('route-line','line-color',r.color);
   map.setPaintProperty('route-casing','line-color',r.bd==='dark'?'#111827':'#ffffff');map.setPaintProperty('route-casing','line-width',r.bd==='none'?0:9)}
  if(!me){const el=document.createElement('div');el.className='me';me=new maplibregl.Marker({element:el})}
+ me.getElement().textContent=r.kind==='ride'?'🚴':'🏃';
  path.length?me.setLngLat(path[0].c).addTo(map):me.remove();
  ROUTES_I18N();renderAll();renderNear();hideCard();updateDraw();renderSum();loadWx();if(gpsPos)renderGps();renderElev();if(LS.svc)loadSvc();if(cur!==custom||custom.done)calcElev();if(r!==custom&&r.orig&&!r.snap)ensureSnap(r);
  if(fit)fitAll();
@@ -829,6 +837,50 @@ function hawkerLine(){
  return `<div class="snapl hk">🍜 ${t('hawkNear')}: <b>${esc(p.n)}</b> · ${r.bd<1000?Math.round(r.bd/10)*10+' m':(r.bd/1000).toFixed(1)+' km'}${+p.s?' · '+t('hawkStalls',{a:p.s}):''} <a href="${hkNav(c)}" target="_blank" rel="noopener">${t('hawkNav')} ›</a></div>${r.along?`<div class="snapl">🍜 ${t('hawkAlong',{a:r.along})}</div>`:''}`;
 }
 
+
+/* ===== เส้นทางแนะนำทั้งหมด เปิด/ปิดได้ (วิ่ง / ปั่น) ===== */
+function routesFC(){return{type:'FeatureCollection',features:ROUTES.filter(r=>r.path&&r.path.length>1).map(r=>({type:'Feature',properties:{id:r.id,kind:r.kind,color:r.color,name:r.name},geometry:{type:'LineString',coordinates:r.path}}))}}
+function updAllRoutes(){const s=map.getSource('allrt');s&&s.setData(routesFC())}
+function addAllRoutes(){
+ map.addSource('allrt',{type:'geojson',data:routesFC()});
+ const bf=map.getLayer('route-casing')?'route-casing':undefined;
+ ['run','ride'].forEach(k=>{
+  map.addLayer({id:'rt-'+k,type:'line',source:'allrt',filter:['==',['get','kind'],k],layout:{visibility:'none','line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],9,2.5,16,5],'line-opacity':.85,'line-dasharray':k==='ride'?[2,1.2]:[1,0]}},bf);
+  map.on('click','rt-'+k,e=>{if(drawing)return;const r=ROUTES.find(x=>x.id===e.features[0].properties.id);if(r&&r!==cur)setRoute(r)});
+  map.on('mouseenter','rt-'+k,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','rt-'+k,()=>map.getCanvas().style.cursor=drawing?'crosshair':'');
+ });
+}
+
+
+/* ================= แสงแดดและเงาอาคาร (คำนวณตำแหน่งดวงอาทิตย์จริงที่สิงคโปร์) ================= */
+const sunS={h:16,on:true,day:true};
+function sgNow(){const d=new Date(Date.now()+8*3600e3);return{h:d.getUTCHours()+d.getUTCMinutes()/60,doy:Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5)}}
+function sunPos(h){
+ const R=Math.PI/180,g=2*Math.PI/365*(sgNow().doy-1+(h-12)/24);
+ const eqt=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const lat=1.3521*R,ha=((h*60+eqt+4*103.82-480)/4-180)*R;
+ const el=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha));
+ let az=Math.acos(Math.max(-1,Math.min(1,(Math.sin(dec)-Math.sin(el)*Math.sin(lat))/(Math.cos(el)*Math.cos(lat)))))/R;if(ha>0)az=360-az;
+ return{az,el:el/R};
+}
+const hmTxt=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function applySun(){
+ const{az,el}=sunPos(sunS.h),R=Math.PI/180;sunS.day=el>3;
+ const f=Math.max(0,Math.min(1,(el-3)/25));
+ try{map.setLight({anchor:'map',position:[1.5,az,Math.max(8,Math.min(80,90-el))],color:`rgb(255,${Math.round(205+50*f)},${Math.round(150+105*f)})`,intensity:sunS.day?.3+.2*f:.1})}catch(e){}
+ const k=Math.max(.35,1/Math.tan(Math.max(el,18)*R)),ex=-Math.sin(az*R),sy=Math.cos(az*R),mpp14=78271.517*Math.cos(1.35*R)/16384;
+ [['sh-lo',12],['sh-mid',40],['sh-hi',110]].forEach(([id,h])=>{if(!map.getLayer(id))return;const px=h*k/mpp14;
+  map.setPaintProperty(id,'fill-translate',['interpolate',['exponential',2],['zoom'],14,['literal',[+(ex*px).toFixed(2),+(sy*px).toFixed(2)]],19,['literal',[+(ex*px*32).toFixed(1),+(sy*px*32).toFixed(1)]]]);
+  map.setPaintProperty(id,'fill-opacity',+(.2+.1*(1-f)).toFixed(2))});
+ $('sunO').textContent=sunS.day?`${hmTxt(sunS.h)} · ☀ ${Math.round(el)}°`:`${hmTxt(sunS.h)} · ${t('sunNight')}`;
+ applyB();
+}
+function initSun(){const n=sgNow().h;sunS.h=n>=7&&n<=18.5?n:16;$('sunT').value=sunS.h}
+$('sunT').oninput=e=>{sunS.h=+e.target.value;applySun()};
+$('sunNow').onclick=()=>{sunS.h=sgNow().h;$('sunT').value=Math.max(6,Math.min(19,sunS.h));applySun()};
+$('swSun').onclick=()=>{sunS.on=!sunS.on;sw('swSun',sunS.on);applyB()};
+
 /* ================= ชั้นข้อมูล (PCN / จักรยาน / สวน / กีฬา) ================= */
 const PAL=['#1a73e8','#188038','#e37400','#a142f4','#d93025','#12b5cb','#f9ab00','#7cb342'];
 const LAYERS={
@@ -891,13 +943,14 @@ $('swLite').onclick=()=>setLite(!lite);
 $('swMrt').onclick=()=>setLayer('mrt',!LS.mrt);
 $('swMline').onclick=()=>setLayer('mline',!LS.mline);
 /* ===== ศูนย์รวมการเปิด/ปิดชั้น (ใช้ร่วมกันทั้งแท็บและปุ่มลอยบนแผนที่) ===== */
-const LS={hawker:false,svc:false,zones:true,labels:true,b3d:true,mrt:true,mline:true,pcn:false,cycle:false,parks:false,sport:false};
+const LS={rtrun:false,rtride:false,hawker:false,svc:false,zones:true,labels:true,b3d:true,mrt:true,mline:true,pcn:false,cycle:false,parks:false,sport:false};
 function syncSw(k){document.querySelectorAll('[data-layer="'+k+'"]').forEach(e=>e.setAttribute('aria-checked',String(LS[k])))}
 function setLayer(k,v){
  LS[k]=v;syncSw(k);
  if(k==='labels'){baseSym.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));sw('swLabels',v)}
  else if(k==='b3d'){applyB();sw('swB3d',v)}
  else if(k==='svc'){['svc-dot','svc-lbl'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));sw('swSvc',v);if(v)loadSvc();renderSum()}
+ else if(k==='rtrun'||k==='rtride'){const id=k==='rtrun'?'rt-run':'rt-ride';map.getLayer(id)&&map.setLayoutProperty(id,'visibility',v?'visible':'none')}
  else if(k==='zones'){['zone-fill','zone-line','zone-lbl'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'));sw('swZones',v)}
  else if(k==='mrt'||k==='mline'){applyMrt()}
  else if(LAYERS[k]){sw(LAYERS[k].sw,v);if(v)loadLayer(k);LAYERS[k].ids.forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',v?'visible':'none'))}
@@ -1222,7 +1275,7 @@ function applySnap(r,p){
  let from=0;r.pts.forEach((q,k)=>{
   let pi;if(k===0)pi=0;else if(k===r.pts.length-1)pi=n-1;else{let bi=from,bd=1e18;for(let i=from;i<n-1;i++){const d=hav(p[i],q._ll);if(d<bd){bd=d;bi=i}}pi=bi}
   q.pi=pi;from=Math.min(pi+1,n-1);q.lng=p[pi][0];q.lat=p[pi][1]});
- r.snap='ok';
+ r.snap='ok';try{updAllRoutes()}catch(e){}
 }
 async function ensureSnap(r,force){
  if(!r.orig||r.snap==='ok'||r.snap==='busy')return;
@@ -1259,14 +1312,13 @@ $('helpBtn').onclick=()=>showIntro(2);
 
 /* ================= เริ่มต้น ================= */
 map.on('load',()=>{
- try{map.setLight({anchor:'map',position:[1.15,210,35],color:'#ffffff',intensity:.38})}catch(e){console.error(e)}
- add3D();
+ add3D();initSun();applySun();
  try{addZones()}catch(e){console.error(e)}
  try{addSvc()}catch(e){console.error(e)}
  map.addSource('mrt',{type:'geojson',data:EMPTY});
  map.addLayer({id:'mrt-dot',type:'circle',source:'mrt',minzoom:11,paint:{'circle-radius':6,'circle-color':'#7c3aed','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
  map.addLayer({id:'mrt-lbl',type:'symbol',source:'mrt',minzoom:12.5,layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true},paint:{'text-color':'#5b21b6','text-halo-color':'#fff','text-halo-width':1.6}});
- addDataLayers();loadLayer('hawker');
+ addDataLayers();loadLayer('hawker');try{addAllRoutes()}catch(e){console.error(e)}
  map.addSource('mrtlines',{type:'geojson',data:EMPTY});
  {const bb=map.getLayer('b3d')?'b3d':undefined,w=['interpolate',['linear'],['zoom'],9,2,16,5];
   map.addLayer({id:'mrt-line-casing',type:'line',source:'mrtlines',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],9,4,16,9],'line-opacity':.9}},bb);
