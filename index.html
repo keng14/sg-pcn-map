@@ -850,6 +850,8 @@ function updAllRoutes(){const s=map.getSource('allrt');s&&s.setData(routesFC())}
 function addAllRoutes(){
  map.addSource('allrt',{type:'geojson',data:routesFC()});
  const bf=map.getLayer('route-casing')?'route-casing':undefined;
+ map.addLayer({id:'rt-feat',type:'line',source:'allrt',filter:['==',['get','id'],'marina'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],9,2.5,16,5],'line-opacity':.85}},bf);
+ map.on('click','rt-feat',e=>{if(drawing)return;const r=all.find(x=>x.id==='marina');if(r&&r!==cur)setRoute(r)});
  ['run','ride'].forEach(k=>{
   map.addLayer({id:'rt-'+k,type:'line',source:'allrt',filter:['==',['get','kind'],k],layout:{visibility:'none','line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],9,2.5,16,5],'line-opacity':.85,'line-dasharray':k==='ride'?[2,1.2]:[1,0]}},bf);
   map.on('click','rt-'+k,e=>{if(drawing)return;const r=all.find(x=>x.id===e.features[0].properties.id);if(r&&r!==cur)setRoute(r)});
