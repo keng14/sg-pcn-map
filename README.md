@@ -4,7 +4,7 @@
 
 A single-file 3D map for planning runs and rides in Singapore. Mobile-first, Thai / English UI.
 
-**Live:** https://keng14.github.io/sg-pcn-map/
+**Live:** https://keng14.github.io/sg-ride-run-guide/
 
 ---
 
