@@ -507,6 +507,8 @@ const $=id=>document.getElementById(id);
 
 let vsrc=null,lite=false,baseSym=[];
 const BCOL=['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#faf6ee',40,'#f1ece2',120,'#e6ebf1',250,'#d9e1ec'];
+/* เงา: [id, ชั้นความสูง, ความสูงเงา(ม.), สัดส่วนระยะเงา, ความทึบ] ลากหลายชั้นต่อกันให้เป็นเงาต่อเนื่อง ไม่เป็นก้อนลอย */
+const SH=[['sh-lo-1','lo',12,1,.14],['sh-mid-1','mid',40,.34,.1],['sh-mid-2','mid',40,.67,.1],['sh-mid-3','mid',40,1,.1],['sh-hi-1','hi',110,.34,.09],['sh-hi-2','hi',110,.67,.09],['sh-hi-3','hi',110,1,.09]];
 function add3D(){
  if(map.getLayer('b3d'))return;
  const st=map.getStyle();vsrc=Object.keys(st.sources).find(i=>st.sources[i].type==='vector');if(!vsrc)return;
@@ -516,13 +518,15 @@ function add3D(){
  const paint={'fill-extrusion-color':BCOL,'fill-extrusion-height':H,'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-vertical-gradient':false,'fill-extrusion-opacity':1};
  map.addLayer({id:'b3d',type:'fill-extrusion',source:vsrc,'source-layer':'building',minzoom:14,filter:['>=',H,20],paint},sym?sym.id:undefined);
  map.addLayer({id:'b3d-low',type:'fill-extrusion',source:vsrc,'source-layer':'building',minzoom:16,filter:['<',H,20],paint},sym?sym.id:undefined);
-[['sh-lo',['<',H,20],16],['sh-mid',['all',['>=',H,20],['<',H,60]],14],['sh-hi',['>=',H,60],14]].forEach(([id,f,mz])=>map.addLayer({id,type:'fill',source:vsrc,'source-layer':'building',minzoom:mz,filter:f,layout:{visibility:'none'},paint:{'fill-color':'#0b1220','fill-opacity':.24,'fill-translate-anchor':'map'}},'b3d'));
+ const road=st.layers.find(l=>/^(road|bridge|tunnel|highway|transport)/i.test(l.id)||l['source-layer']==='transportation'),shBefore=road?road.id:'b3d';
+ SH.forEach(([id,cls,,,op])=>{const f=cls==='lo'?['<',H,20]:cls==='mid'?['all',['>=',H,20],['<',H,60]]:['>=',H,60];
+  map.addLayer({id,type:'fill',source:vsrc,'source-layer':'building',minzoom:cls==='lo'?16:14,filter:f,layout:{visibility:'none'},paint:{'fill-color':'#0b1220','fill-opacity':op,'fill-translate-anchor':'map'}},shBefore)});
  map.addLayer({id:'bus-stop',type:'circle',source:vsrc,'source-layer':'poi',minzoom:15,layout:{visibility:'none'},filter:['==',['get','class'],'bus'],paint:{'circle-radius':5,'circle-color':'#2563eb','circle-stroke-color':'#fff','circle-stroke-width':2}});
 }
 function applyB(){
  if(!map.getLayer('b3d'))return;const on=LS.b3d;
  map.setLayoutProperty('b3d','visibility',on?'visible':'none');
- const shOn=on&&!lite&&sunS.on&&sunS.day&&mode==='3d';['sh-lo','sh-mid','sh-hi'].forEach(i=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',shOn?'visible':'none'));
+ const shOn=on&&!lite&&sunS.on&&sunS.day&&mode==='3d';SH.forEach(([i])=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',shOn?'visible':'none'));
  map.setLayoutProperty('b3d-low','visibility',on&&!lite?'visible':'none');
 }
 let pitchV=62;
@@ -899,11 +903,11 @@ const hmTxt=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)%24).padS
 function applySun(){
  const{az,el}=sunPos(sunS.h),R=Math.PI/180;sunS.day=el>3;
  const f=Math.max(0,Math.min(1,(el-3)/25));
- try{map.setLight({anchor:'map',position:[1.5,az,Math.max(8,Math.min(80,90-el))],color:`rgb(255,${Math.round(205+50*f)},${Math.round(150+105*f)})`,intensity:sunS.day?.3+.2*f:.1})}catch(e){}
+ try{map.setLight({anchor:'map',position:[1.5,az,Math.max(8,Math.min(80,90-el))],color:`rgb(255,${Math.round(205+50*f)},${Math.round(150+105*f)})`,intensity:sunS.day?.22+.1*f:.1})}catch(e){}
  const k=Math.max(.35,1/Math.tan(Math.max(el,18)*R)),ex=-Math.sin(az*R),sy=Math.cos(az*R),mpp14=78271.517*Math.cos(1.35*R)/16384;
- [['sh-lo',12],['sh-mid',40],['sh-hi',110]].forEach(([id,h])=>{if(!map.getLayer(id))return;const px=h*k/mpp14;
+ SH.forEach(([id,,h,fr,op])=>{if(!map.getLayer(id))return;const px=h*k*fr/mpp14;
   map.setPaintProperty(id,'fill-translate',['interpolate',['exponential',2],['zoom'],14,['literal',[+(ex*px).toFixed(2),+(sy*px).toFixed(2)]],19,['literal',[+(ex*px*32).toFixed(1),+(sy*px*32).toFixed(1)]]]);
-  map.setPaintProperty(id,'fill-opacity',+(.2+.1*(1-f)).toFixed(2))});
+  map.setPaintProperty(id,'fill-opacity',+(op*(1+.35*(1-f))).toFixed(3))});
  applyB();
 }
 function initSun(){const n=sgNow().h;sunS.h=n>=7&&n<=18.5?n:16}
@@ -1037,7 +1041,7 @@ let viewMode='over';
 function setView(v){
  viewMode=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
  if(v!=='over'&&mode==='2d')setMode('3d');
- follow=true;sw('swFollow',true);if(me)me.getElement().style.display='';
+ follow=v!=='over';sw('swFollow',follow);if(me)me.getElement().style.display='';
  if(path.length>1){bear=brg(at(pos).c,at(pos+90).c);update(true)}
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
